@@ -1827,7 +1827,7 @@ function demo(){
 /* ---------- Catalogue : n'importe quel film, série ou jeu (Wikidata + Wikipédia) ---------- */
 const WD=async p=>{const u=new URL('https://www.wikidata.org/w/api.php');Object.entries({format:'json',origin:'*',...p}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u);if(!r.ok)throw new Error('wd '+r.status);return r.json()};
 const KIND=[['jeu',/jeu vidéo|jeu de rôle|jeu d.arcade|jeu mobile|jeu en ligne|video game/i],['serie',/série|feuilleton|anime|sitcom|mini-série|web-série|television series|TV series|miniseries|animated series/i],['film',/film|long métrage|court métrage|documentaire|movie/i]];
-function kindOf(desc){for(const [k,re] of KIND)if(re.test(desc||''))return k;return null}
+function kindOf(desc){if(/^(genre|sous-genre|série de jeux|série de films|franchise|saga|personnage|liste|concept|terme|type de|mode de|entreprise|studio|société|plateforme|console|moteur)|video game (genre|series|franchise|character)|film (genre|series)|media franchise/i.test(desc||''))return null;for(const [k,re] of KIND)if(re.test(desc||''))return k;return null}
 const catCache=new Map();S.catReg={};
 let PC={};try{PC=JSON.parse(localStorage.getItem('kernel-pc')||'{}')}catch(_){}
 let pcT=0;function pcSave(){clearTimeout(pcT);pcT=setTimeout(()=>{try{const k=Object.keys(PC);if(k.length>2500)k.slice(0,k.length-2500).forEach(x=>delete PC[x]);localStorage.setItem('kernel-pc',JSON.stringify(PC))}catch(_){}},800)}
