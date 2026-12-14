@@ -1849,14 +1849,21 @@ async function catalogSearch(q,types){
   hits.forEach(h=>S.catReg[h.qid]=h);catCache.set(key,hits);return hits;
 }
 async function discover(kind){
-  const key='kernel-disc2-'+kind;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<3*864e5&&c.v.length)return c.v.map(h=>(S.catReg[h.qid]=h))}catch(_){}
+  const key='kernel-disc3-'+kind;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<3*864e5&&c.v.length)return c.v.map(h=>(S.catReg[h.qid]=h))}catch(_){}
   const cls={film:'wd:Q11424',serie:'wd:Q5398426',jeu:'wd:Q7889'}[kind];
   const from=new Date();from.setMonth(from.getMonth()-(kind==='film'?14:20));const f=from.toISOString().slice(0,10);
   const dp=kind==='serie'?'{?item wdt:P580 ?d} UNION {?item wdt:P577 ?d}':'?item wdt:P577 ?d.';
-  const sparql=`SELECT ?item (SAMPLE(?l) AS ?label) (MIN(?d) AS ?date) (MAX(?s) AS ?sl) (SAMPLE(?e) AS ?en) WHERE { ?item wdt:P31 ${cls}. ${dp} FILTER(?d >= "${f}T00:00:00Z"^^xsd:dateTime && ?d <= NOW()) ?item wikibase:sitelinks ?s. ?e schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>. OPTIONAL{?item rdfs:label ?l FILTER(LANG(?l)="fr")} OPTIONAL{?item rdfs:label ?l FILTER(LANG(?l)="en")} } GROUP BY ?item ORDER BY DESC(?sl) LIMIT 45`;
+  const sparql=`SELECT ?item (MAX(?s) AS ?sl) WHERE { ?item wdt:P31 ${cls}. ${dp} FILTER(?d >= "${f}T00:00:00Z"^^xsd:dateTime && ?d <= NOW()) ?item wikibase:sitelinks ?s. } GROUP BY ?item ORDER BY DESC(?sl) LIMIT 100`;
   const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sparql),{headers:{Accept:'application/sparql-results+json'}});
   if(!r.ok)throw new Error('sparql');const d=await r.json();
-  let hs=(d.results?.bindings||[]).map(b=>({qid:b.item.value.split('/').pop(),title:b.label?.value||'',year:(b.date?.value||'').slice(0,4),kind,en:decodeURIComponent((b.en?.value||'').split('/wiki/')[1]||'').replace(/_/g,' ')})).filter(h=>h.title&&!/^Q\d+$/.test(h.title));
+  const ids=(d.results?.bindings||[]).map(b=>b.item.value.split('/').pop());let hs=[];
+  for(let i=0;i<ids.length;i+=50){const e=await WD({action:'wbgetentities',ids:ids.slice(i,i+50).join('|'),props:'claims|labels|sitelinks',languages:'fr|en',sitefilter:'enwiki'});
+    ids.slice(i,i+50).forEach(id=>{const x=e.entities?.[id];if(!x)return;const c=x.claims||{};
+      const ds=[...(c.P577||[]),...(c.P580||[])].map(s=>s.mainsnak?.datavalue?.value?.time).filter(Boolean).map(t=>t.slice(1,11)).sort();
+      const first=ds[0];const en=x.sitelinks?.enwiki?.title;const title=x.labels?.fr?.value||x.labels?.en?.value;
+      if(!first||first<f||!en||!title)return;
+      const ns=c.P2437?.[0]?.mainsnak?.datavalue?.value?.amount;
+      hs.push({qid:id,title,year:first.slice(0,4),kind,en,seasons:ns?Math.max(1,parseInt(ns,10)||1):null})})}
   const pm=await posterMap(hs.map(h=>h.en),400);hs.forEach(h=>{if(pm[h.en])h.poster=pm[h.en]});hs=hs.filter(h=>h.poster).slice(0,24);
   try{localStorage.setItem(key,JSON.stringify({t:Date.now(),v:hs}))}catch(_){}
   hs.forEach(h=>S.catReg[h.qid]=h);return hs;
