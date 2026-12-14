@@ -2002,7 +2002,7 @@ function passCard(){
 }
 
 /* ---------- Comptes (Supabase : Google, Discord, e-mail) ---------- */
-const SB={url:'',key:''};
+const SB={url:'https://lfratgfojvcvklindlgm.supabase.co',key:'sb_publishable_LE3oP1_Iu6bPQkJCBNyG2Q_ncS4yJNL'};
 let sb=null,cloudT=0,cloudBusy=false;S.user=null;
 const sbReady=()=>!!(SB.url&&SB.key);
 function loadSB(){if(!sbReady())return Promise.resolve(null);if(window.supabase)return Promise.resolve(window.supabase);
