@@ -1835,15 +1835,16 @@ async function catalogSearch(q,types){
   const take=(arr,lang)=>(arr||[]).map(s=>({qid:s.id,title:s.label||q,desc:s.description||'',kind:kindOf(s.description)})).filter(h=>h.kind&&types.includes(h.kind));
   const [fr,en]=await Promise.all([WD({action:'wbsearchentities',search:q,language:'fr',uselang:'fr',type:'item',limit:40}),WD({action:'wbsearchentities',search:q,language:'en',uselang:'fr',type:'item',limit:25}).catch(()=>({}))]);
   let hits=take(fr.search);take(en.search).forEach(h=>{if(!hits.some(x=>x.qid===h.qid))hits.push(h)});
-  hits=hits.slice(0,18);
+  hits=hits.slice(0,40);
   if(hits.length){
     const e=await WD({action:'wbgetentities',ids:hits.map(h=>h.qid).join('|'),props:'claims|labels|sitelinks',languages:'fr|en',sitefilter:'enwiki|frwiki'});
     hits.forEach(h=>{const x=e.entities?.[h.qid];if(!x)return;h.title=x.labels?.fr?.value||x.labels?.en?.value||h.title;
       const c=x.claims||{};const tv=(c.P577||c.P580||[]).map(s=>s.mainsnak?.datavalue?.value?.time).filter(Boolean).sort()[0];h.year=tv?tv.slice(1,5):((h.desc.match(/(1[89]|20)\d\d/)||[])[0]||'');
       const ns=c.P2437?.[0]?.mainsnak?.datavalue?.value?.amount;h.seasons=ns?Math.max(1,Math.min(60,parseInt(ns,10)||1)):null;
       h.en=x.sitelinks?.enwiki?.title||null;h.links=Object.keys(x.sitelinks||{}).length});
+    hits.sort((a,b)=>(b.links||0)-(a.links||0));hits=hits.slice(0,18);
     const pm=await posterMap(hits.map(h=>h.en));hits.forEach(h=>{if(h.en&&pm[h.en])h.poster=pm[h.en]});
-    hits.sort((a,b)=>(!!b.poster-!!a.poster)||(!!b.en-!!a.en));
+    hits.sort((a,b)=>(!!b.poster-!!a.poster)||((b.links||0)-(a.links||0)));
   }
   hits.forEach(h=>S.catReg[h.qid]=h);catCache.set(key,hits);return hits;
 }
