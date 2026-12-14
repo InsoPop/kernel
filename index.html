@@ -102,13 +102,15 @@ nav.tabs .pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius
       <a href="#collection" data-v="collection" id="tabCol">Ma collection</a>
       <a href="#tiers" data-v="tiers">Tier lists</a>
       <a href="#journal" data-v="journal">Journal</a>
-      <a href="#explorer" data-v="explorer">Modèles</a>
+      <a href="#pass" data-v="pass">Pop Pass</a>
     </nav>
     <div style="display:flex;gap:8px;margin-left:auto" class="apponly">
       <button class="iconbtn" id="searchBtn" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="iconbtn acc ed" id="addBtn" aria-label="Ajouter un titre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
+      <a class="passchip" id="passChip" href="#pass" aria-label="Pop Pass"><span class="ring"><b id="pcL">0</b></span><span class="pct">Pop Pass</span></a>
       <button class="me" id="meBtn" aria-label="Mon profil et menu" aria-haspopup="menu"></button>
     </div>
+    <div class="landonly"><button class="btn ghost" data-act="login">Se connecter</button><button class="btn pri" data-act="signup">Créer un compte</button></div>
   </div>
 </header>
 
@@ -586,6 +588,213 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
 @media(max-width:600px){.hero2{padding-right:22px}.hero2 .lg{width:120px;right:-24px;top:18px;margin-top:0;opacity:.3}}
 </style>
 
+<style>
+/* ===== Kernel v3 : surfaces pleines, affiches partout, animations légères ===== */
+:root{--bg:#09090b;--card:#111115;--card2:#18181e;--line:rgba(255,255,255,.075);--r:22px}
+/* Fond : deux halos doux, sans flou ni fusion (bien moins coûteux) */
+.amb i{filter:none!important;mix-blend-mode:normal!important;opacity:.32!important}
+.amb .o3,.amb .o4,.amb .spot{display:none!important}
+.amb .o1{background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 70%,transparent),transparent)!important;animation-duration:40s!important}
+.amb .o2{background:radial-gradient(closest-side,color-mix(in srgb,var(--b) 70%,transparent),transparent)!important;animation-duration:46s!important}
+html[data-uni=neutral]:not([data-preview]) .amb i{opacity:.14!important}
+.amb .grain{animation:none!important;opacity:.045!important;inset:0!important}
+/* En-tête sans flou d'arrière-plan */
+header.top{background:rgba(9,9,11,.9)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Cartes pleines, sans flou */
+.tile,.step,.feat>div,.mcu,.tlv .pool,.toolbar,.trend,.tplc,.weights .tile{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.tile{background:var(--card);animation:tileIn .5s var(--ease) both;animation-delay:calc(min(var(--i,0),6)*40ms)}
+.tile:hover{box-shadow:none;border-color:rgba(255,255,255,.14)}
+@keyframes tileIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.view{animation:viewIn .32s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Boutons : pilules qui ne rétrécissent jamais sous leur texte */
+.btn,.chipb,.seg button,.modechip,.iconbtn,.me,.passchip{flex:none}
+.btn{border-radius:999px;padding:0 20px;white-space:nowrap}
+.btn.pri{background:var(--a);color:var(--on);box-shadow:0 8px 24px -12px var(--a);background-image:linear-gradient(120deg,var(--a),color-mix(in srgb,var(--a) 55%,var(--b)))}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn:hover{transform:translateY(-1px)}
+.seg{border-radius:999px}.seg button{border-radius:999px}
+.iconbtn{border-radius:50%}
+/* Affiches : survol simple, décodage asynchrone */
+.poster{border-radius:12px;transition:transform .3s var(--ease),box-shadow .3s}
+.poster:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px #000,0 0 0 1px rgba(255,255,255,.18)}
+.grid>div{content-visibility:auto;contain-intrinsic-size:auto 300px}
+.scrim{backdrop-filter:blur(4px)!important}
+.sheet{box-shadow:0 40px 100px -40px #000!important}
+.rv{transition-duration:.55s!important;transform:translateY(20px)!important}.rv.in{transform:none!important}
+
+/* En-tête : puce Pop Pass et boutons de connexion */
+.passchip{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 4px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:13px;transition:background .2s}
+.passchip:hover{background:rgba(255,255,255,.09)}
+.passchip .ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--a) calc(var(--p,0)*1%),rgba(255,255,255,.1) 0);position:relative}
+.passchip .ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#0d0d10}
+.passchip .ring b{position:relative;font:800 12px Unbounded,sans-serif}
+.landonly{display:none;gap:8px;margin-left:auto}
+.landing .landonly{display:flex}
+@media(max-width:820px){.passchip span{display:none}.passchip{padding:0 4px}}
+@media(max-width:600px){.landonly .btn.ghost{display:none}}
+
+/* Mur d'affiches */
+.wall{position:absolute;inset:0;overflow:hidden;display:grid;align-content:center;gap:12px;transform:rotate(-8deg) scale(1.25);opacity:.55;pointer-events:none}
+.wall .wr{display:flex;gap:12px;width:max-content;animation:wall 70s linear infinite}
+.wall .wr:nth-child(2){animation-direction:reverse;animation-duration:85s}
+.wall .wr:nth-child(3){animation-duration:95s}
+.wall .wp{width:118px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;flex:none;background:#1a1a20;position:relative}
+.wall .wp img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes wall{to{transform:translateX(-50%)}}
+
+/* Accueil d'univers */
+.uhero{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);min-height:400px;display:grid;align-content:end;padding:clamp(22px,4vw,44px);margin-bottom:16px;background:#0c0c0f;isolation:isolate}
+.uhero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(9,9,11,.25),rgba(9,9,11,.92) 70%),linear-gradient(90deg,rgba(9,9,11,.85),transparent 70%)}
+.uhero>*{position:relative;z-index:1}
+.uhero>.wall{position:absolute;z-index:-1;opacity:.75}
+.uhero h1{font-size:clamp(30px,4.6vw,56px);letter-spacing:-.04em;max-width:16ch}
+.uhero p{color:#d6d3dc;margin:10px 0 0;max-width:52ch}
+.bigsearch{display:flex;align-items:center;gap:12px;margin-top:22px;max-width:620px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 6px 6px 20px;transition:border-color .2s,background .2s}
+.bigsearch:focus-within{border-color:var(--a);background:rgba(255,255,255,.12)}
+.bigsearch svg{width:20px;height:20px;color:var(--mut);flex:none}
+.bigsearch input{flex:1;border:0;background:none;outline:none;font-size:17px;min-height:44px;color:var(--ink)}
+.rowh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 2px 12px}
+.rowh h2{font-size:clamp(18px,2vw,22px);letter-spacing:-.03em}
+.rowh a,.rowh button{font-weight:600;font-size:14px;color:var(--mut);text-decoration:none;background:none;border:0}
+.rowh a:hover,.rowh button:hover{color:var(--a)}
+.dstrip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(120px,13vw,160px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.dstrip>*{scroll-snap-align:start}
+.dcard{display:grid;gap:8px;cursor:pointer;text-align:left;border:0;background:none;padding:0;color:inherit}
+.dcard .poster{width:100%}
+.dcard b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dcard span{font-size:12px;color:var(--mut)}
+.dcard .in{position:absolute;left:8px;bottom:8px;z-index:3;padding:3px 9px;border-radius:99px;background:var(--a);color:var(--on);font-size:11px;font-weight:800}
+.skel{aspect-ratio:2/3;border-radius:12px;background:linear-gradient(100deg,#141418 30%,#1d1d24 50%,#141418 70%);background-size:300% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-150% 0}}
+.passcard{display:grid;gap:14px}
+.pbar{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--b));transition:width .8s var(--ease)}
+.chal{display:grid;gap:8px}
+.chal div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.chal .pbar{grid-column:1/-1;height:6px}
+
+/* Catalogue */
+.cat-in{display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:2}
+.cat-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:16px}
+.cres{display:grid;gap:7px;animation:tileIn .35s var(--ease) both}
+.cres .poster{cursor:pointer}
+.cres b{font-size:13px;line-height:1.25}
+.cres small{color:var(--mut);font-size:12px}
+.cres .acts{display:flex;gap:6px}
+.cres .acts button{flex:1;min-height:34px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:12px;font-weight:700;padding:0 8px}
+.cres .acts button.p{background:var(--a);color:var(--on);border-color:transparent}
+.kchip{position:absolute;top:8px;left:8px;z-index:3;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.72);font-size:10px;font-weight:700}
+.loadline{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:14px;margin-top:14px}
+
+/* Pop Pass */
+.xpt{position:fixed;z-index:220;right:22px;top:76px;padding:9px 14px;border-radius:99px;background:var(--a);color:var(--on);font-weight:800;font-size:14px;box-shadow:0 14px 34px -12px var(--a);animation:xpt 1.9s var(--ease) both;pointer-events:none}
+@keyframes xpt{0%{opacity:0;transform:translateY(10px) scale(.9)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.lvup{position:fixed;inset:0;z-index:230;display:grid;place-items:center;background:rgba(0,0,0,.72);animation:fade .25s both}
+.lvbox{text-align:center;display:grid;gap:14px;justify-items:center;padding:30px;animation:pop .6s var(--spring) both}
+.lvbox .lvn{font:800 clamp(80px,14vw,150px)/1 Unbounded,sans-serif;background:linear-gradient(120deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:231;animation:cf 2.6s linear forwards;pointer-events:none}
+@keyframes cf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.passhero{position:relative;overflow:hidden;border-radius:28px;padding:clamp(22px,4vw,40px);border:1px solid var(--line);background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--a) 28%,transparent),transparent 60%),radial-gradient(120% 120% at 100% 100%,color-mix(in srgb,var(--b) 26%,transparent),transparent 60%),#0e0e12;display:grid;gap:18px;margin-bottom:16px}
+.passhero .lvl{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.passhero .lvl>b{font:800 64px/1 Unbounded,sans-serif}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:170px;gap:12px;overflow-x:auto;padding:8px 2px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.tk{scroll-snap-align:start;position:relative;border-radius:18px;background:#121217;border:1px solid var(--line);padding:14px;display:grid;gap:10px;align-content:start;min-height:230px;transition:transform .3s var(--ease),border-color .3s}
+.tk::before,.tk::after{content:"";position:absolute;top:62px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.tk::before{left:-9px}.tk::after{right:-9px}
+.tk .tn{font:800 13px Unbounded,sans-serif;color:var(--mut);border-bottom:2px dashed rgba(255,255,255,.1);padding-bottom:14px}
+.tk.got{border-color:color-mix(in srgb,var(--a) 50%,transparent)}
+.tk.claim{border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 20px 40px -24px var(--a);animation:claimp 1.8s ease-in-out infinite}
+@keyframes claimp{50%{transform:translateY(-4px)}}
+.tk.lock{opacity:.55}
+.tk .rv2{height:76px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.04);overflow:hidden}
+.tk small{color:var(--mut);font-size:12px}
+.tk .btn{min-height:34px;font-size:13px;justify-content:center}
+/* Cadres d'avatar */
+.fr{border-radius:50%;padding:4px;display:inline-grid;flex:none}
+.fr-beurre{background:linear-gradient(135deg,#ffd76a,#e0a82e)}
+.fr-arc{background:conic-gradient(#ff6b6b,#ffd43b,#a9e34b,#4dd4ff,#b197fc,#ff6b6b);animation:spin 6s linear infinite}
+.fr-pixel{background:repeating-conic-gradient(#ff4fd8 0 25%,#3f86ff 0 50%) 0 0/12px 12px}
+.fr-neon{background:#0d0d10;box-shadow:0 0 0 3px #4dd4ff,0 0 22px #4dd4ff;animation:glow 2s ease-in-out infinite}
+.fr-holo{background:linear-gradient(120deg,#9be7ff,#ffb3f2,#fff6a8,#9be7ff);background-size:300% 300%;animation:holo 4s ease infinite}
+.fr-flam{background:conic-gradient(from 180deg,#ff3d2e,#ffb02e,#ff3d2e);animation:spin 3s linear infinite}
+.fr-diam{background:linear-gradient(135deg,#e9f7ff,#7fd3ff,#e9f7ff)}
+.fr-ecl{background:radial-gradient(circle at 30% 30%,#fff,#111 60%)}
+.fr-or{background:conic-gradient(#fff3b0,#ffcb3a,#b8860b,#ffcb3a,#fff3b0);animation:spin 5s linear infinite}
+.fr>*{border-radius:50%;animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{box-shadow:0 0 0 3px #ff4fd8,0 0 26px #ff4fd8}}
+@keyframes holo{50%{background-position:100% 100%}}
+.fr-arc>*,.fr-flam>*,.fr-or>*{animation:spin 6s linear infinite reverse}
+.fr-flam>*{animation-duration:3s}.fr-or>*{animation-duration:5s}
+/* Bannières */
+.bn-neon{background:linear-gradient(120deg,#ff4fd8,#3f86ff)}
+.bn-sun{background:linear-gradient(160deg,#ff9a3c,#ff3d6e 55%,#5b2a86)}
+.bn-gal{background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px) 0 0/60px 60px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px) 0 0/90px 90px,linear-gradient(135deg,#1b1240,#3a1c71 50%,#0b3d6b)}
+.bn-film{background:repeating-linear-gradient(90deg,#141414 0 26px,#222 26px 30px),#141414;box-shadow:inset 0 14px 0 -8px #ffcb3a,inset 0 -14px 0 -8px #ffcb3a}
+.bn-aur{background:linear-gradient(160deg,#0b3d2e,#1fd1a5 45%,#7b5cff)}
+.bn-arc{background:linear-gradient(0deg,rgba(0,0,0,.4),transparent),repeating-linear-gradient(0deg,#ff4fd8 0 2px,transparent 2px 22px),repeating-linear-gradient(90deg,#3f86ff 0 2px,transparent 2px 22px),#120a24}
+.bn-red{background:linear-gradient(180deg,#7a0d12,#c1121f 60%,#ffcb3a)}
+.bn-holo{background:linear-gradient(120deg,#9be7ff,#ffb3f2,#fff6a8,#9be7ff);background-size:300% 300%;animation:holo 6s ease infinite}
+.bn-or{background:radial-gradient(120% 140% at 0% 0%,#fff3b0,#ffcb3a 40%,#7a5200)}
+.ptitle{display:inline-flex;margin-top:6px;padding:4px 12px;border-radius:99px;background:linear-gradient(120deg,var(--a),var(--b));color:var(--on);font-weight:800;font-size:12px}
+
+/* Profil 5 + 5 */
+.fav5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.fav5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pbanner .pcover{height:170px;opacity:1}
+
+/* Pages légales et réglages */
+.doc{max-width:780px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,44px)}
+.doc h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.03em;margin-bottom:8px}
+.doc h2{font-size:18px;margin:28px 0 8px}
+.doc p,.doc li{color:#d0cdd6;font-size:15px}
+.doc ul{padding-left:20px}
+.appfoot{max-width:1240px;margin:40px auto 0;padding:22px 20px 10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:13px}
+.appfoot nav{display:flex;gap:16px;flex-wrap:wrap}
+.appfoot a{text-decoration:none}.appfoot a:hover{color:var(--ink)}
+.set{align-content:start;display:grid;gap:14px}
+.set .row{justify-content:space-between}
+.switch{position:relative;width:48px;height:28px;border-radius:99px;background:#2a2a31;border:0;transition:background .2s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s var(--spring)}
+.switch.on{background:var(--a)}.switch.on::after{transform:translateX(20px)}
+
+/* Connexion */
+.auth{display:grid;gap:12px}
+.oauth{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#111;font-weight:700;font-size:15px;transition:transform .2s}
+.oauth:hover{transform:translateY(-1px)}
+.oauth.dc{background:#5865f2;color:#fff;border-color:transparent}
+.oauth svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.authmsg{font-size:14px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05)}
+
+/* Page de présentation v3 */
+.land2 section{margin-bottom:90px}
+.lh2{position:relative;min-height:calc(100dvh - 100px);display:grid;align-content:center;justify-items:center;text-align:center;gap:20px;padding:30px 0;isolation:isolate}
+.lh2 .wall{z-index:-1;opacity:.28;mask:radial-gradient(70% 60% at 50% 50%,transparent 30%,#000 80%)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.pillars{grid-template-columns:1fr}}
+.pillar{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:grid;gap:12px;align-content:start}
+.pillar h3{font-size:20px;letter-spacing:-.03em}
+.pillar p{margin:0;color:#c9c6cf}
+</style>
+
+<style>
+.linkbtn{background:none;border:0;padding:0;color:var(--a);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.authmsg.ok{background:rgba(120,220,140,.12);color:#c9f5d2}.authmsg.ko{background:rgba(255,80,80,.12);color:#ffd0d0}
+.sheet.auths{max-width:420px;position:relative}.sheet.auths .auth{padding:30px 26px 24px}
+body.logged .landonly{display:none!important}
+.unis .uc{min-height:220px}@media(max-width:700px){.unis{grid-template-columns:1fr!important}}
+.favc{min-width:0}.favc .linkbtn{color:var(--mut)}
+.view>.appfoot{margin-top:70px}
+.dcard{cursor:pointer}
+.passchip{text-decoration:none;color:inherit}
+.fav5{max-width:860px}
+@media(max-width:520px){.bigsearch .btn{display:none}.passchip{display:none!important}.uniSw button{padding:0 10px!important}}
+@media(max-width:380px){.uniSw button span{font-size:12px}}
+</style>
+
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -607,6 +816,7 @@ const IC={
  sparkle:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg>',
  fire:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>'
 };
 
@@ -621,7 +831,7 @@ const S={items:{},lists:{},profile:{name:'',bio:'',favs:{cine:[],game:[]}},edit:
 const LS='kernel-v1',pending=new Set(),timers={};
 try{S.uni=localStorage.getItem('kernel-uni')||null}catch(e){}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&!d.migrated){S.items=d.items||{};S.lists=d.lists||{};S.profile=Object.assign(S.profile,d.profile||{})}}catch(e){}normAll()}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:S.items,lists:S.lists,profile:S.profile}))}catch(e){toast('Stockage du navigateur plein')}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({items:S.items,lists:S.lists,profile:S.profile}))}catch(e){toast('Stockage du navigateur plein')}cloudSave()}
 function save(kind,id,delay=400){
   if(!S.edit)return;
   const key=kind+'/'+id;pending.add(key);clearTimeout(timers[key]);
@@ -713,13 +923,13 @@ function movePills(){
   if(ub){up.style.opacity=1;up.style.left=ub.offsetLeft+'px';up.style.width=ub.offsetWidth+'px'}else up.style.opacity=0;
 }
 addEventListener('resize',movePills);
-addEventListener('pointermove',e=>{const r=document.documentElement.style;r.setProperty('--mx',e.clientX+'px');r.setProperty('--my',e.clientY+'px')},{passive:true});
 
 /* ---------- Routeur ---------- */
 const app=$('#app');let view='bienvenue';
 function route(){
   let h=(location.hash||'').slice(1);
   if(h==='gaming'||h==='cinema'){const u=h==='gaming'?'game':'cine';S.uni=u;try{localStorage.setItem('kernel-uni',u)}catch(e){}history.replaceState(null,'','#accueil');h='accueil'}
+  if(h==='explorer'){history.replaceState(null,'','#tiers');h='tiers'}
   if(!h)h=S.uni?'accueil':'bienvenue';
   if(h!=='bienvenue'&&!S.uni)S.uni='cine';
   view=h;
@@ -731,6 +941,7 @@ function route(){
   $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===base));
   render();movePills();
   scrollTo({top:0,behavior:'instant'});
+  if(view!=='bienvenue'&&!pass().got['day:'+today()])setTimeout(()=>award('day:'+today(),10,'Visite du jour'),1200);
 }
 addEventListener('hashchange',route);
 function render(){
@@ -744,8 +955,12 @@ function render(){
   else if(v.startsWith('tier-'))html=vTier(v.slice(5));
   else if(v==='journal')html=vJournal();
   else if(v==='profil')html=vProfile();
+  else if(v==='pass')html=vPass();
+  else if(v==='reglages')html=vSettings();
+  else if(v==='cgu'||v==='confidentialite'||v==='mentions')html=vLegal(v);
+  else if(v.startsWith('u-'))html=vPublic(v.slice(2));
   else html=vHome();
-  app.innerHTML=`<div class="view">${html}</div>`;
+  app.innerHTML=`<div class="view">${html}${v.startsWith('tier-')?'':footHTML()}</div>`;
   const f=afterFns;afterFns=[];f.forEach(x=>x());
   reveal();
 }
@@ -755,115 +970,8 @@ function reveal(){io&&io.disconnect();io=new IntersectionObserver(es=>es.forEach
 
 /* ---------- Page d'accueil neutre ---------- */
 const DEMO=[['Interstellar',[9.5,9,8]],['Elden Ring',[9,10,6.5]],['Arcane · S1',[10,9,8.5]],['Celeste',[7,9.5,8.5]],['Le Parrain',[8.5,7,10]],['Mario Kart 8',[8,8.5,3]],['Dune',[10,7.5,7]],['Hades',[8.5,9,8]],['The Office · S2',[4,9.5,8.5]],['Tenet',[9,5,5.5]]];
-function vLanding(){
-  afterFns.push(bindLanding);
-  const kern=Array.from({length:9},(_,k)=>{const a=-160+k*40,r=70+(k%3)*22;return `<i class="kern" style="--dl:${k*.38}s;--dx:${Math.round(Math.cos(a*Math.PI/180)*r)}px;--dy:${Math.round(Math.sin(a*Math.PI/180)*r*.8-30)}px;--rt:${k*47}deg"></i>`}).join('');
-  const marq=['Films','Séries saison par saison','Jeux vidéo','Tier lists','Notes en étoiles','Captures d’écran','Import Steam','Import Letterboxd','Journal','Export en image',Object.keys(TEMPLATES).length+' modèles prêts à classer','Profil à partager'];
-  const tc=u=>Object.entries(TEMPLATES).filter(([,t])=>t.uni===u);
-  const nT=Object.keys(TEMPLATES).length,nE=Object.values(TEMPLATES).reduce((s,t)=>s+tplCount(t),0);
-  return `<div class="land">
-  <section class="lhero">
-    <div class="mark">${kern}<i class="lg"></i></div>
-    <h1><span class="ln"><span style="--k:0">Tout ce que tu regardes</span></span><span class="ln"><span style="--k:1">et tout ce que tu joues,</span></span><span class="ln"><span style="--k:2">classé à ta façon.</span></span></h1>
-    <p class="lead">Kernel est ton carnet de films, de séries et de jeux vidéo. Tu notes, tu écris, tu ajoutes tes captures, et tes tier lists se rangent toutes seules à partir de tes notes. Choisis ton univers pour commencer.</p>
-    <div class="choose">
-      <button class="uc game" data-enter="game"><div class="art"><svg class="dpad" viewBox="0 0 70 70" fill="none"><rect x="25" y="2" width="20" height="66" rx="6" fill="#ff4fd8" opacity=".85"/><rect x="2" y="25" width="66" height="20" rx="6" fill="#3f86ff" opacity=".85"/><circle cx="35" cy="35" r="6" fill="#0d0d10"/></svg><div class="pix">${Array.from({length:18},(_,n)=>`<i style="--n:${(n*7)%18}"></i>`).join('')}</div></div><b>Gaming</b><span>Tes jeux, tes heures, ton backlog. Import Steam, ${tc('game').length} modèles de séries de jeux.</span><em>Entrer côté jeux</em></button>
-      <button class="uc cine" data-enter="cine"><div class="art"><div class="beam"></div><div class="strip2">${'<i></i>'.repeat(10)}</div></div><b>Cinéma</b><span>Films et séries, chaque saison notée à part. Import Letterboxd, ${tc('cine').length} modèles de sagas.</span><em>Entrer côté ciné</em></button>
-    </div>
-    <p class="mut" style="font-size:14px;margin:0;animation:fadeUp 1s var(--ease) .9s both">Tu passes de l’un à l’autre à tout moment, en haut de la page.</p>
-  </section>
-  <div class="marq" aria-hidden="true"><div><span>${marq.join('</span><span>')}</span><span>${marq.join('</span><span>')}</span></div></div>
 
-  <section>
-    <div class="sech rv"><h2>Deux univers, une seule appli.</h2><p>Chaque côté a sa collection, ses stats, ses tier lists et son ambiance. Rien du ciné dans tes jeux, rien de tes jeux dans ton ciné.</p></div>
-    <div class="mocks">
-      <div class="mock game rv" style="--i:0"><div class="mbar"><i></i><i></i><i></i><span>Kernel · Gaming</span></div><div class="mbody">
-        <div class="mh"><b>Prêt pour la prochaine partie ?</b><div class="mnums"><span><em>212</em>jeux</span><span><em>1 480</em>heures</span><span><em>37</em>backlog</span></div></div>
-        <div class="mrow">${[300,330,200,260,180].map((h,k)=>`<i style="background:linear-gradient(160deg,hsl(${h} 70% 50%),hsl(${(h+30)%360} 70% 15%));animation-delay:${k*120}ms"></i>`).join('')}</div>
-        <div class="mtl">${['S','A','B'].map((t,k)=>`<div><b style="background:${TIERCOL[k]}">${t}</b>${Array.from({length:5-k},(_,j)=>`<i style="background:linear-gradient(160deg,hsl(${300+j*20} 65% 45%),hsl(${220+j*10} 65% 15%))"></i>`).join('')}</div>`).join('')}</div></div></div>
-      <div class="mock cine rv" style="--i:1"><div class="mbar"><i></i><i></i><i></i><span>Kernel · Cinéma</span></div><div class="mbody">
-        <div class="mh"><b>Ce soir, on regarde quoi ?</b><div class="mnums"><span><em>389</em>films</span><span><em>46</em>séries</span><span><em>132</em>saisons</span></div></div>
-        <div class="mrow">${[40,10,25,355,50].map((h,k)=>`<i style="background:linear-gradient(160deg,hsl(${h} 75% 50%),hsl(${(h+20)%360} 70% 15%));animation-delay:${k*120}ms"></i>`).join('')}</div>
-        <div class="mtl">${['S','A','B'].map((t,k)=>`<div><b style="background:${TIERCOL[k]}">${t}</b>${Array.from({length:5-k},(_,j)=>`<i style="background:linear-gradient(160deg,hsl(${30+j*8} 70% 48%),hsl(${5+j*6} 70% 15%))"></i>`).join('')}</div>`).join('')}</div></div></div>
-    </div>
-  </section>
 
-  <section>
-    <div class="sech rv"><h2>Trois gestes, c’est tout.</h2><p>Pas besoin de remplir des fiches pendant des heures : tu notes ce que tu as vu ou joué, Kernel s’occupe du rangement.</p></div>
-    <div class="steps">
-      <div class="step rv" style="--i:0"><span class="n">1</span><h3>Ajoute</h3><p>Un titre à la main, un modèle tout prêt, ou toute ta bibliothèque d’un coup : Steam, Letterboxd, ou une simple liste.</p><div class="viz">${['Steam · 214 jeux','Letterboxd · 389 films','Modèle · Star Wars'].map(t=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${t}</span><b style="color:#a9e34b">✓</b></div>`).join('')}</div></div>
-      <div class="step rv" style="--i:1"><span class="n">2</span><h3>Note</h3><p>Des étoiles pour l’avis rapide, et trois notes sur 10 pour aller plus loin : beauté visuelle, attachement, écriture.</p><div class="viz"><div class="vstars">★★★★½</div>${NOTES.map(([k,n],j)=>`<div style="font-size:13px;margin-top:10px">${n}</div><div class="vbar"><i style="--f:${30+j*12}%;--t:${88-j*9}%;--dl:${j*.4}s"></i></div>`).join('')}</div></div>
-      <div class="step rv" style="--i:2"><span class="n">3</span><h3>Classe</h3><p>Glisse tes titres dans une tier list, ou laisse tes notes les placer. Tu reprends la main quand tu veux, puis tu partages ou tu exportes en image.</p><div class="viz">${['S','A','B'].map((t,k)=>`<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><b style="width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#111;background:${TIERCOL[k]};font:800 13px Unbounded,sans-serif">${t}</b>${Array.from({length:4-k},(_,j)=>`<i style="width:22px;height:30px;border-radius:5px;background:linear-gradient(160deg,hsl(${(k*70+j*40)%360} 60% 45%),hsl(${(k*70+j*40+40)%360} 60% 15%));animation:mz 3s ease-in-out infinite;animation-delay:${(k*4+j)*120}ms"></i>`).join('')}</div>`).join('')}</div></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sech rv"><h2>Bouge les curseurs. Regarde le classement se refaire.</h2><p>Le mode auto pondère tes trois notes comme tu veux. Plus l’écriture compte, plus les grands scénarios montent ; plus l’attachement compte, plus tes plaisirs coupables remontent.</p></div>
-    <div class="demo rv">
-      <div class="ctl">${NOTES.map(([k,n])=>`<label><span>${n}<b data-dw="${k}">33 %</b></span><input type="range" min="0" max="5" step=".5" value="2" data-dk="${k}" aria-label="Poids ${n}"></label>`).join('')}
-        <div class="row"><button class="btn" data-preset="1,1,1">Équilibré</button><button class="btn" data-preset="0.5,4,0.5">Que le kiff</button><button class="btn" data-preset="0.5,0.5,4">Que l’écriture</button><button class="btn" data-preset="4,0.5,0.5">Que le visuel</button></div>
-        <p class="mut" style="margin:0;font-size:13px">Titres d’exemple, notes inventées pour la démo.</p></div>
-      <div class="mboard" id="mboard"></div>
-    </div>
-    <div class="formula rv"><div><b>Score Kernel</b><span>= (visuel × poids + attachement × poids + écriture × poids) ÷ somme des poids</span></div><p class="mut">Chaque tier list a ses propres poids. Les seuils des rangs (S à partir de 9, A à partir de 8…) sont gérés pour toi.</p></div>
-  </section>
-
-  <section>
-    <div class="sech rv"><h2>${nT} modèles prêts à classer.</h2><p>${nE} films, séries, saisons et jeux, déjà rangés par ordre de sortie. Tu choisis une saga, Kernel crée la tier list, il ne te reste qu’à classer.</p></div>
-    <h3 class="lgrp rv"><i style="background:linear-gradient(135deg,#ffcb3a,#ff3d2e)"></i>Cinéma</h3>
-    <div class="tplgrid">${tc('cine').map(([id,t],k)=>tplCard(id,t,k,true)).join('')}</div>
-    <h3 class="lgrp rv"><i style="background:linear-gradient(135deg,#ff4fd8,#3f86ff)"></i>Gaming</h3>
-    <div class="tplgrid">${tc('game').map(([id,t],k)=>tplCard(id,t,k,true)).join('')}</div>
-  </section>
-
-  <section>
-    <div class="sech rv"><h2>Tout ce qu’il faut, rien de trop.</h2></div>
-    <div class="feat">
-      <div class="f4 rv" style="--i:0"><h3>Les séries, saison par saison</h3><p>Chaque saison a ses étoiles, ses trois notes, sa critique et sa place dans tes tier lists. Une saison 1 culte et une saison 4 ratée ne se mélangent plus.</p><div class="seasons-viz">${[['S1','★★★★★'],['S2','★★★★'],['S3','★★½'],['S4','★★★★½']].map(([s,t])=>`<div>${s}<b class="stars">${t}</b></div>`).join('')}</div></div>
-      <div class="f2 rv" style="--i:1"><h3>Tes captures</h3><p>Glisse ou colle tes screens de jeu ou de film, fais-en l’affiche, ouvre-les en plein écran.</p></div>
-      <div class="f2 rv" style="--i:2"><h3>Affiches automatiques</h3><p>Les posters officiels des films, des séries saison par saison et des jeux, trouvés tout seuls.</p></div>
-      <div class="f2 rv" style="--i:3"><h3>Journal</h3><p>Chaque visionnage et chaque partie terminée, mois par mois, revus compris.</p></div>
-      <div class="f2 rv" style="--i:4"><h3>Export en image</h3><p>Ta tier list en PNG, prête à poster.</p></div>
-      <div class="f3 rv" style="--i:5"><h3>Un profil à partager</h3><p>Ta photo, tes quatre favoris, tes stats, tes tier lists. Tu envoies le lien, les autres regardent sans pouvoir modifier.</p></div>
-      <div class="f3 rv" style="--i:6"><h3>Import en un collage</h3><p>Steam avec tes heures de jeu, Letterboxd avec tes notes et tes dates, ou n’importe quelle liste.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sech rv"><h2>Questions fréquentes</h2></div>
-    <div class="faq rv">${[
-      ['C’est quoi, ma collection ?','Tout ce que tu as ajouté à Kernel dans un univers : ce que tu as vu ou fini, ce que tu regardes ou joues en ce moment, et ce que tu veux voir ou jouer. Chaque titre a une fiche avec tes notes, ta critique et tes captures.'],
-      ['Quelle différence entre les étoiles et les trois notes ?','Les étoiles, c’est ton avis rapide, sur 5. Les trois notes sur 10 (beauté visuelle, attachement, écriture) servent au mode auto des tier lists, qui calcule ton score Kernel.'],
-      ['Je peux quand même classer à la main ?','Oui. Le mode Manuel te laisse tout glisser. En mode auto, un titre que tu glisses ailleurs reste épinglé là où tu l’as mis.'],
-      ['Comment noter une série ?','Saison par saison. Chaque saison a ses étoiles, ses notes et sa critique, et entre dans les tier lists comme une entrée à part. La série affiche la moyenne de ses saisons.'],
-      ['Et les affiches ?','Kernel cherche tout seul les affiches officielles, au format vertical : sur Steam pour les jeux importés, sur TMDB si tu ajoutes une clé gratuite (Profil › Affiches automatiques), sinon sur Wikipédia. Dans chaque fiche, « Changer l\u2019affiche » te propose trois affiches, l\u2019import de la tienne ou l\u2019affiche générée. Pour mettre les vraies, ajoute une image dans la fiche, ou dépose plusieurs images d’un coup avec « Ajouter des affiches » : chaque fichier est associé au titre qui porte le même nom.'],
-      ['Où sont gardées mes données ?','Dans ton navigateur, sur cet appareil. Copie ta sauvegarde (Profil › Sauvegarde) pour les retrouver ailleurs.']
-    ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
-  </section>
-
-  <section style="text-align:center">
-    <div class="sech rv"><h2>Par où tu commences ?</h2></div>
-    <div class="row rv" style="justify-content:center"><button class="btn pri" data-enter="game" style="--a:#ff4fd8;--b:#3f86ff">Gaming</button><button class="btn pri" data-enter="cine" style="--a:#ffcb3a;--b:#ff3d2e">Cinéma</button></div>
-  </section>
-  <footer class="lf"><div class="row"><i class="lg" style="width:22px;height:22px"></i><b>Kernel</b><span>· ton carnet de films, séries et jeux</span></div><span>Fait avec du pop-corn.</span></footer>
-  </div>`;
-}
-function bindLanding(){
-  $$('.uc').forEach(c=>{c.addEventListener('pointerenter',()=>document.documentElement.dataset.preview=c.dataset.enter);c.addEventListener('pointerleave',()=>delete document.documentElement.dataset.preview)});
-  const W={v:2,a:2,e:2};let auto=true,ti=0;
-  const items=DEMO.map(([t,n],k)=>({id:'d'+k,title:t,notes:{v:n[0],a:n[1],e:n[2]}}));
-  const tiers=[['S',8.6],['A',7.6],['B',6.4],['C',0]];
-  const draw=(flip)=>{const b=$('#mboard');if(!b)return;const before=flip?rects(b):null;
-    const sc=items.map(it=>({it,s:nscore(it.notes,W)})).sort((x,y)=>y.s-x.s);
-    b.innerHTML=tiers.map(([l,m],k)=>`<div class="mtier"><b style="background:${TIERCOL[k]}">${l}</b><div>${sc.filter(x=>x.s>=m&&(k===0||x.s<tiers[k-1][1])).map(x=>`<div class="mc" data-fid="${x.it.id}">${genCover({title:x.it.title,type:'film'})}<em>${fmt(x.s)}</em></div>`).join('')}</div></div>`).join('');
-    if(before)flipFrom(before,b);
-    const tot=W.v+W.a+W.e||1;$$('[data-dw]').forEach(s=>s.textContent=Math.round(W[s.dataset.dw]/tot*100)+' %');$$('[data-dk]').forEach(r=>{r.value=W[r.dataset.dk];setP(r)})};
-  draw(false);
-  $$('[data-dk]').forEach(r=>r.addEventListener('input',()=>{auto=false;W[r.dataset.dk]=+r.value;draw(true)}));
-  $$('[data-preset]').forEach(b=>b.addEventListener('click',()=>{auto=false;const [v,a,e]=b.dataset.preset.split(',').map(Number);Object.assign(W,{v,a,e});draw(true)}));
-  const P=[[1,1,1],[.5,4,.5],[.5,.5,4],[4,.5,.5]];
-  const tick=()=>{if(!$('#mboard'))return;if(auto&&!RM){ti=(ti+1)%P.length;const [v,a,e]=P[ti];Object.assign(W,{v,a,e});draw(true)}setTimeout(tick,2600)};setTimeout(tick,2600);
-}
 
 /* ---------- Accueil d'un univers ---------- */
 function avatarHTML(size=40){const a=imgSrc(S.profile.avatar);const n=(S.profile.name||'?').trim();const ini=n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';return a?`<img src="${esc(a)}" alt="" style="width:${size}px;height:${size}px">`:`<span class="ini" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px">${esc(ini)}</span>`}
@@ -877,7 +985,7 @@ function trendTile(i=2){
   const tr=trending(),t=TEMPLATES[tr.id],l=tplList(tr.id);
   const why=tr.real?`Créée ${tr.n} fois sur Kernel ces 7 derniers jours.`:(S.uni==='cine'?'À la une cette semaine : Avengers : Doomsday arrive en salles le 16 décembre.':'À la une cette semaine : les Game Awards viennent de couronner Grand Theft Auto VI.');
   return `<section class="tile s12 trend" style="--i:${i}"><div class="trl"><span class="tbadge">${IC.fire}Tier list tendance</span><h2>${esc(t.name)}</h2><p>${esc(t.sub)} · ${tplCount(t)} entrées</p><p class="mut" style="font-size:14px">${esc(why)}</p>
-    <div class="row">${l?`<a class="btn pri" href="#tier-${esc(l.id)}">Ouvrir ma liste</a>`:`<button class="btn pri ed" data-act="tpl" data-t="${tr.id}">Classer à mon tour</button>`}<a class="btn" href="#explorer">Tous les modèles</a></div></div>
+    <div class="row">${l?`<a class="btn pri" href="#tier-${esc(l.id)}">Ouvrir ma liste</a>`:`<button class="btn pri ed" data-act="tpl" data-t="${tr.id}">Classer à mon tour</button>`}<a class="btn" href="#tiers">Tous les modèles</a></div></div>
     <div class="trm">${t.rows.slice(0,24).map((r,j)=>`<i style="background:linear-gradient(160deg,hsl(${tplHue(t,r,j)} 68% 46%),hsl(${(tplHue(t,r,j)+25)%360} 70% 13%));--n:${j}"></i>`).join('')}</div></section>`;
 }
 function tplStrip(){const ts=Object.entries(TEMPLATES).filter(([,t])=>t.uni===S.uni);return `<div class="tplrow">${ts.map(([id,t],k)=>tplCard(id,t,k)).join('')}</div>`}
@@ -892,71 +1000,7 @@ function yearHTML(){
   <div class="ybars">${m.map((v,k)=>`<div><i style="height:${v/mx*100}%;--i:${k}"></i><span>${M[k]}</span></div>`).join('')}</div>`;
 }
 const TIPS=[['N','Appuie sur N pour ajouter un titre, où que tu sois.'],['/','Appuie sur / pour chercher dans ta collection.'],['⇧','Dans une tier list, le bouton « Mode affiches » te laisse poser une image sur chaque titre en un clic.'],['★','Clique deux fois sur la même étoile pour retirer ta note.'],['↯','En mode auto, glisse un titre ailleurs : il reste épinglé là où tu l’as mis.'],['⎘','Profil › Sauvegarde : copie toutes tes données en JSON pour les garder au chaud.']];
-function vHome(){
-  const u=S.uni,all=items(),G=u==='game';
-  const name=S.profile.name||'';
-  const done=all.filter(isDone);
-  const lists=Object.values(S.lists).filter(l=>listInUni(l)).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
-  const hi=new Date().getHours();
-  const greet=(G?(hi<6?'Encore une partie ?':hi<18?'Prêt pour la prochaine partie ?':'Session du soir ?'):(hi<6?'Une dernière séance ?':hi<18?'On regarde quoi aujourd’hui ?':'Ce soir, on regarde quoi ?')).replace(' ?','\u00a0?');
-  const tip=TIPS[new Date().getDate()%TIPS.length];
-  const me=`<section class="tile s4 metile" style="--i:1"><div class="row" style="gap:14px"><button class="avbtn" data-go="profil" aria-label="Mon profil">${avatarHTML(64)}</button><div><b style="font-size:18px">${esc(name||'Ton profil')}</b><div class="mut" style="font-size:13px">${S.profile.handle?'@'+esc(S.profile.handle):'Ajoute ton nom et ta photo'}</div></div></div>
-    <div class="mestats">${G?`<div><b>${all.length}</b><span>jeux</span></div><div><b>${done.length}</b><span>finis</span></div><div><b>${Math.round(all.reduce((s,i)=>s+(+i.hours||0),0))}</b><span>heures</span></div>`:`<div><b>${all.filter(i=>i.type==='film').length}</b><span>films</span></div><div><b>${all.filter(i=>i.type==='serie').length}</b><span>séries</span></div><div><b>${lists.length}</b><span>tier lists</span></div>`}</div>
-    <a class="btn" href="#profil" style="width:100%;justify-content:center">Voir mon profil</a></section>`;
-  if(!all.length){
-    return `<div class="bento">
-    <section class="tile hero2 s8" style="--i:0"><i class="lg"></i><div><p class="mut" style="margin:0 0 10px;font-weight:600">${G?'Bienvenue côté Gaming':'Bienvenue côté Cinéma'}</p><h1>${G?'Ta manette, tes règles.':'Silence, ça tourne.'}</h1></div>
-      <p style="max-width:46ch;margin:0;color:#d4d1da;position:relative">${G?'Ajoute tes jeux, note-les, range-les. Le plus rapide : importe ta bibliothèque Steam, ou pars d’un modèle comme Zelda ou les jeux de l’année.':'Ajoute tes films et tes séries, note chaque saison, range tout dans des tier lists. Le plus rapide : pars d’un modèle comme le MCU ou Star Wars, ou importe ton export Letterboxd.'}</p>
-      <div class="row ed" style="position:relative">${G?`<button class="btn pri" data-act="import">${IC.dl}Importer Steam</button>`:`<button class="btn pri" data-act="import">${IC.dl}Importer Letterboxd</button>`}<button class="btn" data-act="add">${IC.plus}Ajouter à la main</button><a class="btn" href="#explorer">Voir les modèles</a></div></section>
-    <section class="tile s4" style="--i:1"><h3>Pour démarrer</h3><div class="checklist">
-      ${[['1','Ajoute ou importe',G?'Steam, une liste, ou un jeu à la fois':'Letterboxd, une liste, ou un titre à la fois','add'],['2','Choisis un modèle','Une saga entière, prête à classer','explore'],['3','Crée ta tier list','À la main ou en auto','newtier']].map(([n,t,d,a])=>`<button data-act="${a}"><span class="ck2">${n}</span><span><b>${t}</b><br><span class="mut" style="font-size:13px">${d}</span></span><span>→</span></button>`).join('')}
-    </div><button class="btn ghost ed" data-act="demo" style="margin-top:12px;width:100%;justify-content:center">Charger des exemples</button></section>
-    ${trendTile(2)}<section class="tile s12" style="--i:3"><h3>Commencer avec un modèle <a href="#explorer">Tous les modèles</a></h3>${tplStrip()}</section>
-    <section class="tile s4" style="--i:3"><h3>Les étoiles</h3><div class="vstars" style="font-size:34px">★★★★½</div><p class="mut" style="margin:8px 0 0;font-size:14px">Ton avis rapide, sur 5, demi-étoiles comprises.</p></section>
-    <section class="tile s4" style="--i:4"><h3>Les trois notes</h3>${NOTES.map(([k,n],j)=>`<div style="font-size:13px;margin-top:8px">${n}</div><div class="vbar"><i style="--f:${30+j*12}%;--t:${88-j*9}%;--dl:${j*.4}s"></i></div>`).join('')}</section>
-    <section class="tile s4" style="--i:5"><h3>Le score Kernel</h3><p style="margin:0;font-size:14px;color:#d4d1da">La moyenne pondérée de tes trois notes. C’est lui qui range tes tier lists en mode auto, avec les poids que tu choisis.</p></section>
-    </div>`;
-  }
-  const r=allRatings(u),av=avg(r);
-  const recent=all.filter(it=>lastLog(it)||isDone(it)).sort(byRecent).slice(0,14);
-  const prog=all.filter(it=>it.status==='prog').slice(0,5);
-  const want=all.filter(it=>it.status==='want').length;
-  const hours=all.reduce((s,i)=>s+(+i.hours||0),0);
-  const seasonsDone=all.reduce((s,i)=>s+seasonsOf(i).filter(x=>x.status==='done').length,0);
-  const top=[];all.forEach(it=>keysOf(it).forEach(k=>{const e=ent(k);const s=escore(e);if(s!=null)top.push({e,s})}));top.sort((a,b)=>b.s-a.s);
-  const favs=(S.profile.favs[u]||[]).map(id=>S.items[id]).filter(Boolean);
-  const ns=[];all.forEach(it=>keysOf(it).forEach(k=>ns.push(ent(k).notes)));const avgN=k=>avg(ns.map(n=>n&&n[k]).filter(x=>x!=null));
-  return `<div class="bento">
-  <section class="tile hero2 s8" style="--i:0"><i class="lg"></i>
-    <div><p class="mut" style="margin:0 0 10px;font-weight:600">${esc(name?'Salut '+name:(G?'Mon carnet de jeux':'Mon carnet ciné'))}</p><h1>${greet}</h1></div>
-    <div class="counts">${G?`<div><b class="big-n grad">${all.length}</b><span>Jeux</span></div><div><b class="big-n">${done.length}</b><span>Finis</span></div><div><b class="big-n">${Math.round(hours)}</b><span>Heures</span></div><div><b class="big-n">${want}</b><span>Backlog</span></div>`:`<div><b class="big-n grad">${all.filter(i=>i.type==='film').length}</b><span>Films</span></div><div><b class="big-n">${all.filter(i=>i.type==='serie').length}</b><span>Séries</span></div><div><b class="big-n">${seasonsDone}</b><span>Saisons vues</span></div><div><b class="big-n">${want}</b><span>À voir</span></div>`}</div>
-    <div class="row ed" style="position:relative"><button class="btn pri" data-act="add">${IC.plus}Ajouter</button><button class="btn" data-act="import">${IC.dl}Importer</button><button class="btn" data-act="newtier">Nouvelle tier list</button></div>
-  </section>
-  ${me}
-  ${trendTile(2)}
-  <section class="tile s12" style="--i:2"><h3>${G?'Dernières parties':'Derniers visionnages'} <a href="#journal">Journal</a></h3>
-    ${recent.length?`<div class="strip">${recent.map(i=>posterHTML(i)).join('')}</div>`:`<p class="mut">Marque un titre comme ${G?'fini':'vu'} pour le voir ici.</p>`}</section>
-  <section class="tile s5" style="--i:3"><h3>En cours <a href="#collection">${G?'Mes jeux':'Films et séries'}</a></h3>
-    ${prog.length?prog.map(i=>{const ss=seasonsOf(i);const dn=ss.filter(s=>s.status==='done').length;return `<div class="entry" data-open="${esc(i.id)}" style="grid-template-columns:46px minmax(0,1fr) auto;margin-bottom:8px">${posterHTML(i,{badge:false})}<div><b>${esc(i.title)}</b><div class="mut" style="font-size:13px">${i.type==='serie'?`${dn} / ${ss.length} saisons`:esc(TYPES[i.type].s)}${i.platform?' · '+esc(i.platform):''}${i.hours?' · '+esc(i.hours)+' h':''}</div>${i.type==='serie'?`<div class="bar" style="height:6px;margin-top:6px"><i style="width:${ss.length?dn/ss.length*100:0}%"></i></div>`:''}</div><span class="stars">${starsTxt(iRating(i))}</span></div>`}).join(''):`<p class="mut">Rien en cours. Passe un titre en « En cours » depuis sa fiche.</p>`}</section>
-  <section class="tile s7" style="--i:4"><h3>Tier lists <a href="#tiers">Toutes</a></h3>
-    ${lists.length?miniTier(lists[0]):`<p class="mut">Crée ta première tier list : classe à la main ou laisse tes notes décider.</p><button class="btn pri ed" data-act="newtier">Créer une tier list</button>`}</section>
-  <section class="tile s12" style="--i:5"><h3>Modèles prêts à classer <a href="#explorer">Tous les modèles</a></h3>${tplStrip()}</section>
-  <section class="tile s6" style="--i:6">${yearHTML()}</section>
-  <section class="tile s6" style="--i:7"><h3>Top score Kernel</h3>
-    ${top.length?top.slice(0,6).map((x,n)=>`<div data-open="${esc(x.e.it.id)}" ${x.e.sn?`data-sn="${esc(x.e.sn)}"`:''} style="display:grid;grid-template-columns:28px minmax(0,1fr) 54px;gap:10px;align-items:center;padding:7px 0;cursor:pointer"><b style="font-family:Unbounded,sans-serif;color:var(--mut)">${n+1}</b><div><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.e.title)}</div><div class="bar"><i style="width:${x.s*10}%"></i></div></div><b class="grad" style="font-family:Unbounded,sans-serif;text-align:right">${fmt(x.s)}</b></div>`).join(''):`<p class="mut">Donne tes trois notes (visuel, attachement, écriture) à un titre pour voir ton classement.</p>`}</section>
-  <section class="tile s4" style="--i:8"><h3>Tes étoiles <a href="#profil">Stats</a></h3><div class="big-n grad" style="font-size:44px">${av?fmt(av):'–'}<span style="font-size:16px;-webkit-text-fill-color:var(--mut)"> / 5</span></div><p class="mut" style="margin:6px 0 12px;font-size:13px">sur ${r.length} note${r.length>1?'s':''}</p>${histHTML(r)}</section>
-  <section class="tile s4" style="--i:9"><h3>Tes trois notes</h3>${NOTES.map(([k,n])=>{const v=avgN(k);return `<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between;font-size:14px"><span>${n}</span><b style="font-family:Unbounded,sans-serif">${fmt(v)}</b></div><div class="bar"><i style="width:${(v||0)*10}%"></i></div></div>`}).join('')}</section>
-  <section class="tile s4 tiptile" style="--i:10"><h3>Astuce</h3><b class="tipk">${esc(tip[0])}</b><p style="margin:10px 0 0;color:#d4d1da">${esc(tip[1])}</p></section>
-  <section class="tile s6" style="--i:11"><h3>Favoris <a href="#profil">Modifier</a></h3>
-    <div class="favs">${[0,1,2,3].map(k=>favs[k]?posterHTML(favs[k],{badge:false}):`<div class="favslot" data-act="fav" data-k="${k}">+</div>`).join('')}</div></section>
-  <section class="tile s6 ed" style="--i:12"><h3>Enrichir ta collection</h3>
-    <div class="checklist">
-      <button data-act="import"><span class="ck2">${IC.dl}</span><span><b>Importer</b><br><span class="mut" style="font-size:13px">${G?'Ta bibliothèque Steam, ou une liste de jeux':'Ton export Letterboxd, ou une liste de titres'}</span></span><span>→</span></button>
-      <button data-act="posters"><span class="ck2">${IC.img}</span><span><b>Ajouter des affiches</b><br><span class="mut" style="font-size:13px">Dépose tes images, Kernel les associe par leur nom</span></span><span>→</span></button>
-      <button data-act="add"><span class="ck2">${IC.plus}</span><span><b>${G?'Ajouter un jeu':'Ajouter un film ou une série'}</b><br><span class="mut" style="font-size:13px">Ou appuie sur N</span></span><span>→</span></button>
-    </div></section>
-  </div>`;
-}
+
 function histHTML(r){const b=Array(10).fill(0);r.forEach(v=>{b[Math.max(0,Math.round(v*2)-1)]++});const m=Math.max(1,...b);return `<div class="hist">${b.map((v,k)=>`<div style="--i:${k};height:${v/m*100}%;opacity:${.3+.7*(k/9)}" title="${(k+1)/2} étoiles : ${v}"></div>`).join('')}</div><div class="histl"><span>½</span><span>★★★★★</span></div>`}
 function miniTier(l){
   const L=layout(l);
@@ -1024,7 +1068,7 @@ function newList(o){
 /* ---------- Tier lists : vues ---------- */
 function vTierIndex(){
   const ls=Object.values(S.lists).filter(l=>listInUni(l)).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
-  return `<div class="ph-head"><div><h1>Tier lists</h1><p class="mut" style="margin:10px 0 0;max-width:62ch">Classe à la main, ou laisse tes notes le faire. Tu reprends toujours la main en glissant un titre.</p></div><div class="row"><a class="btn" href="#explorer">Modèles</a><button class="btn pri ed" data-act="newtier">${IC.plus}Nouvelle tier list</button></div></div>
+  return `<div class="ph-head"><div><h1>Tier lists</h1><p class="mut" style="margin:10px 0 0;max-width:62ch">Classe à la main, ou laisse tes notes le faire. Tu reprends toujours la main en glissant un titre.</p></div><div class="row"><button class="btn pri ed" data-act="newtier">${IC.plus}Nouvelle tier list</button></div></div>
   ${ls.length?`<div class="tlcards">${ls.map((l,k)=>`<section class="tile" style="--i:${k}">${miniTier(l)}</section>`).join('')}</div>`:`<div class="tile empty">Aucune tier list ${S.uni==='game'?'de jeux':'de films ou séries'} pour l’instant. Crée-en une vide, ou pars d’un modèle ci-dessous.</div>`}
   <h2 style="font-size:24px;margin:40px 0 14px">Partir d’un modèle</h2>${tplStrip()}`;
 }
@@ -1076,7 +1120,7 @@ function flipFrom(before,root=document){
     const a=e.getBoundingClientRect(),dx=b.left-a.left,dy=b.top-a.top;if(Math.abs(dx)+Math.abs(dy)<1)return;
     e.animate([{transform:`translate(${dx}px,${dy}px) scale(1.06)`},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.9,.25,1.15)'})});
 }
-function touchList(l){l.updated=new Date().toISOString();setList(l)}
+function touchList(l){l.updated=new Date().toISOString();setList(l);if((l.members||[]).length>=8){try{if(!layout(l).pool.length)award('tierdone:'+l.id,50,'Tier list terminée')}catch(_){}}}
 function bindBoard(l){
   renderBoard(l,false);
   const title=$('#tlTitle');if(title)title.addEventListener('input',()=>{l.title=title.textContent.trim()||'Sans titre';touchList(l)});
@@ -1144,8 +1188,8 @@ async function exportTier(l,noRemote){
   const rowsH=l.tiers.map((t,k)=>Math.max(1,Math.ceil(L.T[k].length/perRow))*(ch+gap)+gap+4);
   const H=pad+150+rowsH.reduce((a,b)=>a+b+12,0)+70;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const cs=getComputedStyle(document.documentElement);const A=cs.getPropertyValue('--a').trim()||'#ffcb3a',B=cs.getPropertyValue('--b').trim()||'#ff3d2e';
-  x.fillStyle='#070708';x.fillRect(0,0,W,H);
+  const cs=getComputedStyle(document.documentElement);let A=cs.getPropertyValue('--a').trim()||'#ffcb3a',B=cs.getPropertyValue('--b').trim()||'#ff3d2e';const XT=EXPT[pass().eq.theme]||null;if(XT){A=XT.a;B=XT.b}
+  x.fillStyle=XT?XT.bg:'#070708';x.fillRect(0,0,W,H);
   const ca=(c,al)=>{const m=c.match(/\d+(\.\d+)?/g);if(c.startsWith('rgb')&&m)return `rgba(${m[0]},${m[1]},${m[2]},${al})`;if(/^#[0-9a-f]{6}$/i.test(c))return c+Math.round(al*255).toString(16).padStart(2,'0');return `rgba(255,255,255,${al})`};
   const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,ca(col,.4));g.addColorStop(1,ca(col,0));x.fillStyle=g;x.fillRect(0,0,W,H)};
   glow(0,0,900,A);glow(W,H,900,B);
@@ -1190,38 +1234,7 @@ function vJournal(){
 }
 
 /* ---------- Profil ---------- */
-function vProfile(){
-  const u=S.uni,G=u==='game',all=items();const favs=S.profile.favs[u]||[];
-  const genres={};all.forEach(i=>(i.genres||[]).forEach(g=>genres[g]=(genres[g]||0)+1));
-  const gtop=Object.entries(genres).sort((a,b)=>b[1]-a[1]).slice(0,6);const gm=gtop[0]?.[1]||1;
-  const ns=[];all.forEach(it=>keysOf(it).forEach(k=>ns.push(ent(k).notes)));
-  const avgN=k=>avg(ns.map(n=>n&&n[k]).filter(x=>x!=null));
-  const revs=[];all.forEach(it=>{if((it.review||'').trim())revs.push({it,r:it,d:lastLog(it)||it.added||''});seasonsOf(it).forEach(s=>{if((s.review||'').trim())revs.push({it,s,r:s,d:(s.logs||[]).map(l=>l.d).sort().pop()||''})})});revs.sort((a,b)=>b.d.localeCompare(a.d));
-  const lists=Object.values(S.lists).filter(l=>listInUni(l));
-  const allU=Object.values(S.items);
-  return `<div class="bento">
-  <section class="tile s12 pbanner" style="--i:0">
-    <div class="pcover"></div>
-    <div class="pmain"><button class="avbtn big" data-act="${S.edit?'editprofile':''}" aria-label="Changer la photo de profil">${avatarHTML(112)}</button>
-      <div style="flex:1 1 260px"><h1 style="font-size:clamp(30px,4vw,46px)">${esc(S.profile.name||'Ton nom')}</h1><p class="mut" style="margin:6px 0 0">${S.profile.handle?'@'+esc(S.profile.handle)+' · ':''}${allU.filter(i=>i.type==='film').length} films · ${allU.filter(i=>i.type==='serie').length} séries · ${allU.filter(i=>i.type==='jeu').length} jeux</p>${S.profile.bio?`<p style="margin:10px 0 0;max-width:60ch;color:#d4d1da">${esc(S.profile.bio)}</p>`:''}</div>
-      <div class="row"><button class="btn pri ed" data-act="editprofile">Modifier le profil</button></div></div>
-    <div class="pstats">${(G?[[all.length,'jeux'],[all.filter(isDone).length,'finis'],[Math.round(all.reduce((s,i)=>s+(+i.hours||0),0)),'heures'],[allRatings(u).length,'notes'],[revs.length,'critiques'],[lists.length,'tier lists']]:[[all.filter(i=>i.type==='film').length,'films'],[all.filter(i=>i.type==='serie').length,'séries'],[all.reduce((s,i)=>s+seasonsOf(i).filter(x=>x.status==='done').length,0),'saisons vues'],[allRatings(u).length,'notes'],[revs.length,'critiques'],[lists.length,'tier lists']]).map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-  </section>
-  <section class="tile s12" style="--i:1"><h3>Quatre favoris ${G?'jeux':'ciné'}</h3>
-    <div class="favs" style="max-width:700px">${[0,1,2,3].map(k=>{const it=S.items[favs[k]];return it?`<div>${posterHTML(it,{badge:false})}<button class="btn ghost ed" data-act="unfav" data-k="${k}" style="min-height:32px;padding:0 10px;margin-top:6px;font-size:13px">Retirer</button></div>`:`<div class="favslot" data-act="fav" data-k="${k}">+ Choisir</div>`}).join('')}</div></section>
-  <section class="tile s7" style="--i:2"><h3>Dernières critiques</h3>${revs.length?revs.slice(0,4).map(x=>`<div class="rev" data-open="${esc(x.it.id)}" ${x.s?`data-sn="${esc(x.s.n)}"`:''}><div class="row" style="justify-content:space-between"><b>${esc(x.it.title)}${x.s?' · Saison '+esc(x.s.n):''}</b><span class="stars">${starsTxt(x.r.rating)}</span></div><p class="${x.r.spoiler?'spoiler':''}">${esc(x.r.review.slice(0,240))}${x.r.review.length>240?'…':''}</p></div>`).join(''):`<p class="mut">Tes critiques apparaîtront ici.</p>`}</section>
-  <section class="tile s5" style="--i:3"><h3>Tier lists <a href="#tiers">Toutes</a></h3>${lists.length?lists.slice(0,3).map(l=>`<div class="entry" data-go="tier-${esc(l.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(l.title)}</b><div class="mut" style="font-size:13px">${(l.members||[]).length} entrées · ${modeName(l.mode)}</div></div><span>→</span></div>`).join(''):`<p class="mut">Aucune tier list pour l’instant.</p>`}</section>
-  <section class="tile s4" style="--i:4"><h3>Répartition des étoiles</h3>${histHTML(allRatings(u))}</section>
-  <section class="tile s4" style="--i:5"><h3>Tes notes moyennes</h3>${NOTES.map(([k,n])=>{const v=avgN(k);return `<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between;font-size:14px"><span>${n}</span><b style="font-family:Unbounded,sans-serif">${fmt(v)}</b></div><div class="bar"><i style="width:${(v||0)*10}%"></i></div></div>`}).join('')}</section>
-  <section class="tile s4" style="--i:6"><h3>Genres les plus présents</h3>${gtop.length?gtop.map(([g,c])=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between;font-size:14px"><span>${esc(g)}</span><span class="mut">${c}</span></div><div class="bar"><i style="width:${c/gm*100}%"></i></div></div>`).join(''):`<p class="mut">Ajoute des genres à tes titres${S.sample?', ou complète-les avec Claude dans Sauvegarde':''}.</p>`}</section>
-  ${STANDALONE?`<section class="tile s6" style="--i:7"><h3>Affiches automatiques</h3><p style="margin:0 0 10px;font-size:14px">Kernel cherche les affiches et jaquettes sur Wikipédia, et sur Steam pour les jeux importés. Pour des affiches de films et séries en meilleure qualité, avec une affiche par saison, ajoute une clé TMDB (gratuite sur themoviedb.org, Paramètres › API).</p><div class="row"><input class="t" id="tmdbIn" placeholder="Clé API TMDB" value="${esc(tmdbKey)}" style="flex:1 1 220px" autocomplete="off"><button class="btn" data-act="tmdbsave">Enregistrer</button></div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="autopost">${IC.sparkle}Chercher les affiches manquantes</button><button class="btn ghost" data-act="autopost" data-force="1">Tout rechercher</button></div></section>
-  <section class="tile s6" style="--i:7"><h3>Partager</h3><p style="margin:0 0 10px;font-size:14px">Cette version garde tes données dans ce navigateur. Pour montrer tes classements, exporte une tier list en image. Pour retrouver tes données ailleurs, copie la sauvegarde ci-dessous et colle-la dans Importer › Sauvegarde sur l\u2019autre appareil.</p></section>`:`<section class="tile s6" style="--i:7"><h3>Partager ton profil</h3>
-    <p style="margin:0 0 10px;font-size:14px">Tes données sont enregistrées en ligne avec cette page. Pour la montrer : bouton <b>Partager</b> de la page, puis invite des gens ou crée un lien.</p>
-    <p class="mut" style="margin:0;font-size:13px">Les personnes invitées en lecture voient tout sans pouvoir rien modifier.</p><p class="mut" style="margin:10px 0 0;font-size:13px">${S.db?'Synchronisé en ligne.':'Données gardées dans ce navigateur.'}</p></section>`}
-  <section class="tile s6 ed" style="--i:8"><h3>Sauvegarde</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Copie tout en JSON pour le garder ailleurs ; colle-le dans Importer › Sauvegarde pour le restaurer.</p>
-    <div class="row"><button class="btn" data-act="copyjson">Copier la sauvegarde</button><button class="btn" data-act="import">${IC.dl}Importer</button>${S.sample?`<button class="btn ghost" data-act="enrichall">${IC.sparkle}Compléter les infos manquantes</button>`:''}</div></section>
-  </div>`;
-}
+
 function profileDialog(){
   const p=S.profile;
   const s=openSheet(head('Modifier le profil')+`<form class="sbody" style="display:grid;gap:16px" id="pf">
@@ -1236,7 +1249,7 @@ function profileDialog(){
   $('#pfIn',s).onchange=async e=>{const f=e.target.files[0];if(!f)return;origSrc=URL.createObjectURL(f);show();crop(origSrc);const o=await storeImage(f,1400);if(o)orig=o};
   $('#pfCrop',s).onclick=()=>origSrc&&crop(origSrc);
   $('#pfRm',s).onclick=e=>{orig=null;origSrc='';const tmp=S.profile.avatar;S.profile.avatar=null;$('#pfAv',s).innerHTML=avatarHTML(96);S.profile.avatar=tmp;e.currentTarget.hidden=true};
-  $('#pf',s).onsubmit=e=>{e.preventDefault();const f=e.target;S.profile.name=f.name.value.trim();S.profile.handle=f.handle.value.trim().replace(/^@/,'').replace(/[^\w.-]/g,'');S.profile.bio=f.bio.value.trim();S.profile.avatar=av;S.profile.avatarOrig=av?orig:null;save('meta','profile');closeSheet(s);drawMe();render();toast('Profil enregistré')};
+  $('#pf',s).onsubmit=e=>{e.preventDefault();const f=e.target;S.profile.name=f.name.value.trim();S.profile.handle=f.handle.value.trim().replace(/^@/,'').replace(/[^\w.-]/g,'');S.profile.bio=f.bio.value.trim();S.profile.avatar=av;S.profile.avatarOrig=av?orig:null;save('meta','profile');closeSheet(s);drawMe();render();toast('Profil enregistré');if(S.profile.name&&S.profile.avatar&&S.profile.bio)setTimeout(()=>award('profile',40,'Profil complété'),400)};
 }
 function cropDialog(src,cb){
   const s=openSheet(head('Recadrer la photo')+`<div class="sbody" style="display:grid;gap:16px;justify-items:center">
@@ -1254,23 +1267,8 @@ function cropDialog(src,cb){
   box.onpointermove=e=>{if(!d)return;x=e.clientX-d.x;y=e.clientY-d.y;draw()};box.onpointerup=box.onpointercancel=()=>d=null;
   $('#crOk',s).onclick=()=>{const O=400,k=O/V(),c=document.createElement('canvas');c.width=c.height=O;const g=c.getContext('2d');g.translate(O/2+x*k,O/2+y*k);g.scale(base*z*k,base*z*k);g.drawImage(img,-W/2,-H/2);c.toBlob(b=>{if(b)cb(b);closeSheet(s)},'image/webp',.9)};
 }
-function drawMe(){$('#meBtn').innerHTML=avatarHTML(34)}
-function meMenu(){
-  const old=$('.memenu');if(old){old.remove();return}
-  const b=$('#meBtn').getBoundingClientRect();const other=S.uni==='game'?'cine':'game';
-  const m=document.createElement('div');m.className='memenu';m.setAttribute('role','menu');
-  m.style.top=(b.bottom+10)+'px';m.style.right=Math.max(12,innerWidth-b.right)+'px';
-  m.innerHTML=`<div class="mmh">${avatarHTML(44)}<div><b>${esc(S.profile.name||'Ton profil')}</b><span class="mut">${S.profile.handle?'@'+esc(S.profile.handle):UNI[S.uni].n}</span></div></div>
-  <a href="#profil" role="menuitem">Mon profil</a>
-  ${S.edit?`<button data-act="editprofile" role="menuitem">Modifier le profil</button><button data-act="import" role="menuitem">Importer</button><button data-act="posters" role="menuitem">Ajouter des affiches</button>`:''}
-  <a href="#explorer" role="menuitem">Modèles</a>
-  <button data-mu="${other}" role="menuitem">Passer côté ${UNI[other].n}</button>
-  <a href="#bienvenue" role="menuitem">Page de présentation</a>`;
-  document.body.append(m);
-  const close=e=>{if(!m.contains(e.target)&&!e.target.closest('#meBtn')){m.remove();removeEventListener('pointerdown',close,true)}};
-  addEventListener('pointerdown',close,true);
-  m.addEventListener('click',e=>{const t=e.target.closest('a,button');if(!t)return;const mu=t.dataset.mu;m.remove();removeEventListener('pointerdown',close,true);if(mu){const r=b;switchUni(mu,r.left+r.width/2,r.top+r.height/2)}});
-}
+
+
 /* ---------- Fenêtres ---------- */
 let scrimStack=[];
 function openSheet(html,cls=''){
@@ -1285,8 +1283,8 @@ function closeSheet(s=scrimStack[scrimStack.length-1]){if(!s)return;scrimStack=s
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){const lb=$('.lightbox');if(lb){lb.remove();return}if(scrimStack.length)closeSheet()}
   if(view==='bienvenue'||scrimStack.length||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
-  if(e.key==='n'&&S.edit){e.preventDefault();addDialog()}
-  if(e.key==='/'){e.preventDefault();searchDialog()}
+  if(e.key==='n'&&S.edit){e.preventDefault();findDialog()}
+  if(e.key==='/'){e.preventDefault();findDialog()}
 });
 const head=(t,extra='')=>`<div class="shead"><h2>${t}</h2><div class="row">${extra}<button class="iconbtn" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>`;
 function segBind(el,cb,y=true){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;$$('button',el).forEach(x=>{x.classList.toggle('on',x===b);if(y)x.classList.toggle('y',x===b)});cb(b.dataset.v,b)})}
@@ -1310,7 +1308,7 @@ function addDialog(pre={}){
     if(!it.title)return;
     if(type==='serie'){const n=Math.max(1,Math.min(60,+f.nseas.value||1));it.seasons=Array.from({length:n},(_,k)=>({n:k+1,status:st==='done'?'done':k===0&&st==='prog'?'prog':'want',rating:null,notes:{v:null,a:null,e:null},logs:st==='done'?[{d:today()}]:[]}))}
     else if(st==='done')it.logs=[{d:today()}];
-    setItem(it);closeSheet(s);render();setTimeout(()=>openItem(it.id,type==='serie'?'1':null),260);if(STANDALONE)autoPosters([it],false,true).then(()=>{const d=$('#dCov');if(d&&S.items[it.id])d.innerHTML=coverHTML(S.items[it.id])})};
+    setItem(it);award('add:'+it.id,5,'Ajout');closeSheet(s);render();setTimeout(()=>openItem(it.id,type==='serie'?'1':null),260);if(STANDALONE)autoPosters([it],false,true).then(()=>{const d=$('#dCov');if(d&&S.items[it.id])d.innerHTML=coverHTML(S.items[it.id])})};
 }
 
 /* Fiche d'un titre, avec onglets de saison pour les séries */
@@ -1361,7 +1359,7 @@ function openItem(id,sn){
     const drawTabsSoft=()=>{if(!SER)return;const b=$(`#stabs [data-sn="${r.n}"] small`,s);if(b)b.textContent=r.rating?starsTxt(r.rating):STAT[r.status||'want'].season};
     $('#sCov',P)?.addEventListener('click',()=>coverPicker(it,r,()=>{}));
     $('#sLike',P)?.addEventListener('click',e=>{if(!E)return;r.liked=!r.liked;e.currentTarget.classList.toggle('on',r.liked);sv()});
-    $('#dRev',P)?.addEventListener('input',e=>{r.review=e.target.value;sv()});
+    $('#dRev',P)?.addEventListener('input',e=>{r.review=e.target.value;sv()});$('#dRev',P)?.addEventListener('change',e=>{if(r.review.trim().length>=40)award('review:'+(it.id+(r===it?'':'~'+r.n)),25,'Critique')});
     $('#dSp',P)?.addEventListener('change',e=>{r.spoiler=e.target.checked;sv()});
     $('#roRev',P)?.addEventListener('click',e=>e.target.classList.remove('spoiler'));
     $('#dStat',P).onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!E)return;r.status=b.dataset.v;$$('#dStat .chipb',P).forEach(x=>x.classList.toggle('on',x===b));
@@ -1371,18 +1369,18 @@ function openItem(id,sn){
     const si=$('#starIn',P),fill=$('.fill',si),sv2=$('#starV',P);
     const valAt=x=>{const q=si.getBoundingClientRect();return Math.max(.5,Math.min(5,Math.ceil(((x-q.left)/q.width)*10)/2))};
     const show=v=>fill.style.width=v*20+'%';
-    function afterStar(){show(r.rating||0);si.setAttribute('aria-valuenow',r.rating||0);sv2.textContent=r.rating?fmt(r.rating)+' / 5':'Pas de note';si.animate([{transform:'scale(1.14)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.34,1.56,.64,1)'});const last=r.logs[r.logs.length-1];if(last&&last.d===today())last.r=r.rating;svr()}
+    function afterStar(){if(r.rating)award('rate:'+(it.id+(r===it?'':'~'+r.n)),10,'Note');show(r.rating||0);si.setAttribute('aria-valuenow',r.rating||0);sv2.textContent=r.rating?fmt(r.rating)+' / 5':'Pas de note';si.animate([{transform:'scale(1.14)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.34,1.56,.64,1)'});const last=r.logs[r.logs.length-1];if(last&&last.d===today())last.r=r.rating;svr()}
     if(E){si.addEventListener('pointermove',e=>show(valAt(e.clientX)));si.addEventListener('pointerleave',()=>show(r.rating||0));si.addEventListener('click',e=>{const v=valAt(e.clientX);r.rating=r.rating===v?null:v;afterStar()});
       si.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){r.rating=Math.min(5,(r.rating||0)+.5);afterStar();e.preventDefault()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){r.rating=Math.max(0,(r.rating||0)-.5)||null;afterStar();e.preventDefault()}})}
     $$('.note',P).forEach(n=>{const k=n.dataset.n,rg=$('input',n),v=$('.nv',n);setP(rg);
-      rg.addEventListener('input',()=>{r.notes[k]=+rg.value;n.classList.add('set');v.textContent=fmt(+rg.value);v.classList.add('bump');setTimeout(()=>v.classList.remove('bump'),160);setP(rg);$('#kScore',P).textContent=fmt(nscore(r.notes));svr()});
+      rg.addEventListener('input',()=>{r.notes[k]=+rg.value;if(['v','a','e'].every(x=>r.notes[x]!=null))award('notes:'+(it.id+(r===it?'':'~'+r.n)),15,'Trois notes');n.classList.add('set');v.textContent=fmt(+rg.value);v.classList.add('bump');setTimeout(()=>v.classList.remove('bump'),160);setP(rg);$('#kScore',P).textContent=fmt(nscore(r.notes));svr()});
       $('[data-clr]',n)?.addEventListener('click',()=>{r.notes[k]=null;n.classList.remove('set');v.textContent='–';$('#kScore',P).textContent=fmt(nscore(r.notes));svr()})});
     function drawLogs(){$('#logs',P).innerHTML=r.logs.length?r.logs.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(g=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(new Date(g.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}${g.re?' · <span class="mut">revu</span>':''}</span><span class="row" style="gap:10px"><span class="stars">${starsTxt(g.r)}</span>${E?`<button class="btn ghost" data-lrm="${esc(g.d)}" style="min-height:30px;padding:0 10px;font-size:13px">Retirer</button>`:''}</span></div>`).join(''):'<p class="mut" style="margin:0">Pas encore d’entrée.</p>'}
     drawLogs();
     $('#logs',P).addEventListener('click',e=>{const b=e.target.closest('[data-lrm]');if(!b)return;r.logs.splice(r.logs.findIndex(g=>g.d===b.dataset.lrm),1);drawLogs();sv()});
     const cntL=()=>{const n=r.count??r.logs.length;$('#cnt',P).textContent=n;$('#cntL',P).textContent=n?(n>1?'fois':'fois')+(it.type==='jeu'?' terminé':' vu'):'pas encore'};cntL();
     $$('[data-cnt]',P).forEach(b=>b.onclick=()=>{r.count=Math.max(0,(r.count??r.logs.length)+ +b.dataset.cnt);if(r.count>0&&r.status!=='done'&&r.status!=='full'){r.status='done';$$('#dStat .chipb',P).forEach(x=>x.classList.toggle('on',x.dataset.v==='done'))}cntL();$('#cnt',P).animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:300,easing:'cubic-bezier(.34,1.56,.64,1)'});svr()});
-    $('#logAdd',P)?.addEventListener('click',()=>{const d=$('#logD',P).value||today();r.logs.push({d,r:r.rating||null,re:r.logs.length>0});r.count=Math.max(r.count??0,r.logs.length);cntL();if(r.status!=='done'&&r.status!=='full'){r.status='done';$$('#dStat .chipb',P).forEach(x=>x.classList.toggle('on',x.dataset.v==='done'))}drawLogs();svr();toast('Date ajoutée')});
+    $('#logAdd',P)?.addEventListener('click',()=>{const d=$('#logD',P).value||today();r.logs.push({d,r:r.rating||null,re:r.logs.length>0});award('log:'+(it.id+(r===it?'':'~'+r.n))+':'+d,5,'Journal');r.count=Math.max(r.count??0,r.logs.length);cntL();if(r.status!=='done'&&r.status!=='full'){r.status='done';$$('#dStat .chipb',P).forEach(x=>x.classList.toggle('on',x.dataset.v==='done'))}drawLogs();svr();toast('Date ajoutée')});
     $('#sDel',P)?.addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer : retirer la saison '+r.n;return}it.seasons=it.seasons.filter(x=>x!==r);cur=it.seasons[0];sv();drawTabs();drawPanel();refreshSer()});
   }
   drawTabs();drawPanel();
@@ -1418,6 +1416,7 @@ function listPicker(it){
 /* Images : en ligne si possible, sinon compressées dans la page */
 async function storeImage(file,max){
   if(S.assets){try{const blob=await shrink(file,max,'blob');const r=await S.assets.upload(blob);return 'a:'+r.id}catch(e){toast(e?.message||'Envoi refusé')}}
+  if(S.user&&sb){try{const b=await shrink(file,max,'blob');const u=await uploadMedia(b);if(u)return u}catch(_){}}
   try{return await shrink(file,Math.min(max,700),'data')}catch(e){toast('Image illisible');return null}
 }
 function shrink(file,max,out){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);if(out==='blob')c.toBlob(b=>b?res(b):rej(),'image/webp',.86);else res(c.toDataURL('image/jpeg',.78))};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
@@ -1441,26 +1440,22 @@ function newTierDialog(preIds){
   segBind($('#ntTpl',s),v=>tpl=v,false);
   $('#ntTypes',s)?.addEventListener('click',e=>{const b=e.target.closest('button');b&&b.classList.toggle('on')});
   $('#ntF',s).onsubmit=e=>{e.preventDefault();const types=G?['jeu']:$$('#ntTypes .on',s).map(b=>b.dataset.v);if(!types.length)return toast('Choisis au moins un type');
-    const l=newList({title:e.target.title.value.trim(),mode,tpl,types,fill:e.target.fill?.checked});if(preIds)l.members=preIds.slice();setList(l);closeSheet(s);location.hash='tier-'+l.id};
+    const l=newList({title:e.target.title.value.trim(),mode,tpl,types,fill:e.target.fill?.checked});if(preIds)l.members=preIds.slice();setList(l);award('tier:'+l.id,20,'Tier list');closeSheet(s);location.hash='tier-'+l.id};
 }
 function pickDialog(l){
   const sel=new Set(l.members||[]);let q='';
-  const s=openSheet(head('Entrées de la liste',`<button class="btn pri" id="pkOk">Valider</button>`)+`<div class="sbody"><div class="row" style="margin-bottom:14px"><input class="t" id="pkQ" placeholder="Filtrer…" style="max-width:280px" autofocus><button class="btn ghost" id="pkAll">Tout sélectionner</button><button class="btn ghost" id="pkNone">Aucun</button></div><div class="pickgrid" id="pkG"></div></div>`);
+  const s=openSheet(head('Entrées de la liste',`<button class="btn pri" id="pkOk">Valider</button>`)+`<div class="sbody"><div class="row" style="margin-bottom:14px"><input class="t" id="pkQ" placeholder="Filtrer…" style="max-width:280px" autofocus><button class="btn ghost" id="pkAll">Tout sélectionner</button><button class="btn ghost" id="pkNone">Aucun</button></div><div class="pickgrid" id="pkG"></div><div id="pkC"></div></div>`);
   const pool=()=>Object.values(S.items).filter(i=>l.types.includes(i.type)&&(!q||i.title.toLowerCase().includes(q))).sort((a,b)=>a.title.localeCompare(b.title,'fr')).flatMap(keysOf).map(ent);
   const draw=()=>{$('#pkG',s).innerHTML=pool().map(e=>`<div class="pick ${sel.has(e.key)?'on':''}" data-p="${esc(e.key)}"><div class="poster" style="cursor:pointer">${coverHTML(e.it,e.sn)}</div><span class="ck">${sel.has(e.key)?'✓':''}</span><div style="font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.title)}</div></div>`).join('')||'<p class="mut">Aucun titre de ce type.</p>'};
   draw();
-  $('#pkQ',s).oninput=e=>{q=e.target.value.toLowerCase();draw()};
+  let pkT=0;$('#pkQ',s).oninput=e=>{q=e.target.value.toLowerCase().trim();draw();clearTimeout(pkT);const C=$('#pkC',s);if(q.length<2){C.innerHTML='';return}
+    pkT=setTimeout(async()=>{C.innerHTML='<div class="loadline"><span class="spin"></span>Recherche dans le catalogue…</div>';try{const h=(await catalogSearch(q,l.types)).filter(h=>!inColl(h));if(!s.isConnected)return;C.innerHTML=h.length?`<div class="rowh"><h2>Ajouter depuis le catalogue</h2></div><div class="pickgrid">${h.map(h=>`<div class="pick" data-pc="${esc(h.qid)}"><div class="poster" style="cursor:pointer">${catCover(h)}</div><span class="ck">+</span><div style="font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.title)}</div></div>`).join('')}</div>`:''}catch(_){C.innerHTML=''}},320)};
+  $('#pkC',s).onclick=e=>{const p=e.target.closest('[data-pc]');if(!p)return;const h=S.catReg[p.dataset.pc];if(!h)return;const it=addFromCatalog(h,'done');keysOf(it).forEach(k=>sel.add(k));p.remove();draw();toast('« '+it.title+' » ajouté')};
   $('#pkG',s).onclick=e=>{const p=e.target.closest('[data-p]');if(!p)return;const id=p.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);p.classList.toggle('on');$('.ck',p).textContent=sel.has(id)?'✓':''};
   $('#pkAll',s).onclick=()=>{pool().forEach(e=>sel.add(e.key));draw()};$('#pkNone',s).onclick=()=>{pool().forEach(e=>sel.delete(e.key));draw()};
   $('#pkOk',s).onclick=()=>{const keep=(l.members||[]).filter(k=>sel.has(k));sel.forEach(k=>{if(!keep.includes(k))keep.push(k)});l.members=keep;touchList(l);closeSheet(s);render()};
 }
-function favDialog(k){
-  let q='';const u=S.uni;
-  const s=openSheet(head('Choisir un favori')+`<div class="sbody"><input class="t" id="fQ" placeholder="Filtrer…" autofocus style="max-width:300px;margin-bottom:14px"><div class="pickgrid" id="fG"></div></div>`);
-  const draw=()=>{$('#fG',s).innerHTML=items().filter(i=>!q||i.title.toLowerCase().includes(q)).sort((a,b)=>(iscore(b)??-1)-(iscore(a)??-1)).map(i=>`<div class="pick" data-p="${esc(i.id)}"><div class="poster">${coverHTML(i)}</div><div style="font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.title)}</div></div>`).join('')};
-  draw();$('#fQ',s).oninput=e=>{q=e.target.value.toLowerCase();draw()};
-  $('#fG',s).onclick=e=>{const p=e.target.closest('[data-p]');if(!p)return;const f=(S.profile.favs[u]||[]).filter(x=>x!==p.dataset.p);f[k]=p.dataset.p;S.profile.favs[u]=[0,1,2,3].map(n=>f[n]).filter(Boolean);save('meta','profile');closeSheet(s);render()};
-}
+
 function searchDialog(){
   const s=openSheet(head('Rechercher')+`<div class="sbody"><input class="t" id="sQ" placeholder="Titre, réalisateur, studio, genre…" autofocus><div id="sR" style="margin-top:14px;display:grid;gap:6px"></div></div>`,'sm');
   const draw=q=>{q=q.toLowerCase();const r=q?items().filter(i=>(i.title+' '+(i.creator||'')+' '+(i.genres||[]).join(' ')).toLowerCase().includes(q)).slice(0,14):[];
@@ -1675,7 +1670,7 @@ function tplApply(id,inc,tpl){
     else{norm(it);it.tags=[...new Set([...(it.tags||[]),id])];if(type==='serie'){seas.forEach(([n,y])=>{if(!seasonsOf(it).some(x=>+x.n===n))it.seasons.push({n,year:y,status:'none',rating:null,notes:{v:null,a:null,e:null},logs:[]})});it.seasons.sort((a,b)=>a.n-b.n)}setItem(it)}
     if(type==='serie')seas.forEach(([n,y],j)=>flat.push({k:it.id+'~'+n,d:j===0?date:y+'-06'}));else flat.push({k:it.id,d:date})});
   flat.sort((a,b)=>a.d.localeCompare(b.d));
-  const l=newList({title:t.list,mode:'manual',tpl,types:t.uni==='game'?['jeu']:['film','serie']});l.members=flat.map(x=>x.k);l.tpl=id;setList(l);
+  const l=newList({title:t.list,mode:'manual',tpl,types:t.uni==='game'?['jeu']:['film','serie']});l.members=flat.map(x=>x.k);l.tpl=id;setList(l);award('tier:'+l.id,20,'Tier list');
   return l;
 }
 
@@ -1822,27 +1817,473 @@ function demo(){
   toast('Exemples chargés · supprime-les quand tu veux');render();
 }
 
+/* ---------- Catalogue : n'importe quel film, série ou jeu (Wikidata + Wikipédia) ---------- */
+const WD=async p=>{const u=new URL('https://www.wikidata.org/w/api.php');Object.entries({format:'json',origin:'*',...p}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u);if(!r.ok)throw new Error('wd '+r.status);return r.json()};
+const KIND=[['jeu',/jeu vidéo|jeu de rôle|jeu d.arcade|jeu mobile|jeu en ligne|video game/i],['serie',/série|feuilleton|anime|sitcom|mini-série|web-série|television series|TV series|miniseries|animated series/i],['film',/film|long métrage|court métrage|documentaire|movie/i]];
+function kindOf(desc){for(const [k,re] of KIND)if(re.test(desc||''))return k;return null}
+const catCache=new Map();S.catReg={};
+async function posterMap(titles,size=500){
+  const out={};titles=[...new Set(titles.filter(Boolean))];
+  for(let i=0;i<titles.length;i+=45){const part=titles.slice(i,i+45);
+    try{const p=await wq('en.wikipedia.org',{action:'query',titles:part.join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:size,pilicense:'any',pilimit:50,redirects:1});
+      const back={};(p.query?.normalized||[]).forEach(n=>back[n.to]=n.from);(p.query?.redirects||[]).forEach(n=>back[n.to]=back[n.from]||n.from);
+      Object.values(p.query?.pages||{}).forEach(pg=>{const t=pg.thumbnail;if(!t||t.height/t.width<1.2)return;out[back[pg.title]||pg.title]=t.source;out[pg.title]=t.source})}catch(_){}}
+  return out;
+}
+async function catalogSearch(q,types){
+  q=q.trim();if(q.length<2)return [];const key=q.toLowerCase()+'|'+types.join();if(catCache.has(key))return catCache.get(key);
+  const take=(arr,lang)=>(arr||[]).map(s=>({qid:s.id,title:s.label||q,desc:s.description||'',kind:kindOf(s.description)})).filter(h=>h.kind&&types.includes(h.kind));
+  const [fr,en]=await Promise.all([WD({action:'wbsearchentities',search:q,language:'fr',uselang:'fr',type:'item',limit:40}),WD({action:'wbsearchentities',search:q,language:'en',uselang:'fr',type:'item',limit:25}).catch(()=>({}))]);
+  let hits=take(fr.search);take(en.search).forEach(h=>{if(!hits.some(x=>x.qid===h.qid))hits.push(h)});
+  hits=hits.slice(0,18);
+  if(hits.length){
+    const e=await WD({action:'wbgetentities',ids:hits.map(h=>h.qid).join('|'),props:'claims|labels|sitelinks',languages:'fr|en',sitefilter:'enwiki|frwiki'});
+    hits.forEach(h=>{const x=e.entities?.[h.qid];if(!x)return;h.title=x.labels?.fr?.value||x.labels?.en?.value||h.title;
+      const c=x.claims||{};const tv=(c.P577||c.P580||[]).map(s=>s.mainsnak?.datavalue?.value?.time).filter(Boolean).sort()[0];h.year=tv?tv.slice(1,5):((h.desc.match(/(1[89]|20)\d\d/)||[])[0]||'');
+      const ns=c.P2437?.[0]?.mainsnak?.datavalue?.value?.amount;h.seasons=ns?Math.max(1,Math.min(60,parseInt(ns,10)||1)):null;
+      h.en=x.sitelinks?.enwiki?.title||null;h.links=Object.keys(x.sitelinks||{}).length});
+    const pm=await posterMap(hits.map(h=>h.en));hits.forEach(h=>{if(h.en&&pm[h.en])h.poster=pm[h.en]});
+    hits.sort((a,b)=>(!!b.poster-!!a.poster)||(!!b.en-!!a.en));
+  }
+  hits.forEach(h=>S.catReg[h.qid]=h);catCache.set(key,hits);return hits;
+}
+async function discover(kind){
+  const key='kernel-disc2-'+kind;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<3*864e5&&c.v.length)return c.v.map(h=>(S.catReg[h.qid]=h))}catch(_){}
+  const cls={film:'wd:Q11424',serie:'wd:Q5398426',jeu:'wd:Q7889'}[kind];
+  const from=new Date();from.setMonth(from.getMonth()-(kind==='film'?14:20));const f=from.toISOString().slice(0,10);
+  const dp=kind==='serie'?'{?item wdt:P580 ?d} UNION {?item wdt:P577 ?d}':'?item wdt:P577 ?d.';
+  const sparql=`SELECT ?item (SAMPLE(?l) AS ?label) (MIN(?d) AS ?date) (MAX(?s) AS ?sl) (SAMPLE(?e) AS ?en) WHERE { ?item wdt:P31 ${cls}. ${dp} FILTER(?d >= "${f}T00:00:00Z"^^xsd:dateTime && ?d <= NOW()) ?item wikibase:sitelinks ?s. ?e schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>. OPTIONAL{?item rdfs:label ?l FILTER(LANG(?l)="fr")} OPTIONAL{?item rdfs:label ?l FILTER(LANG(?l)="en")} } GROUP BY ?item ORDER BY DESC(?sl) LIMIT 45`;
+  const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sparql),{headers:{Accept:'application/sparql-results+json'}});
+  if(!r.ok)throw new Error('sparql');const d=await r.json();
+  let hs=(d.results?.bindings||[]).map(b=>({qid:b.item.value.split('/').pop(),title:b.label?.value||'',year:(b.date?.value||'').slice(0,4),kind,en:decodeURIComponent((b.en?.value||'').split('/wiki/')[1]||'').replace(/_/g,' ')})).filter(h=>h.title&&!/^Q\d+$/.test(h.title));
+  const pm=await posterMap(hs.map(h=>h.en),400);hs.forEach(h=>{if(pm[h.en])h.poster=pm[h.en]});hs=hs.filter(h=>h.poster).slice(0,24);
+  try{localStorage.setItem(key,JSON.stringify({t:Date.now(),v:hs}))}catch(_){}
+  hs.forEach(h=>S.catReg[h.qid]=h);return hs;
+}
+const WALL={cine:['Inception','Interstellar (film)','The Dark Knight','Dune: Part Two','Parasite (2019 film)','Spirited Away','Oppenheimer (film)','Spider-Man: Across the Spider-Verse','Everything Everywhere All at Once','Mad Max: Fury Road','La La Land','Pulp Fiction','Breaking Bad','Arcane (TV series)','Severance (TV series)','The Last of Us (TV series)','Stranger Things','The Bear (TV series)','Succession (TV series)','Game of Thrones','Whiplash (2014 film)','Barbie (film)','The Godfather','Blade Runner 2049'],
+ game:['Elden Ring','The Legend of Zelda: Breath of the Wild','The Witcher 3: Wild Hunt','Red Dead Redemption 2','Hollow Knight','Hades (video game)','Celeste (video game)','God of War (2018 video game)',"Baldur's Gate 3",'Clair Obscur: Expedition 33','Cyberpunk 2077','Outer Wilds','Minecraft','Super Mario Odyssey','Portal 2','Bloodborne','Persona 5','Final Fantasy VII Remake','Stardew Valley','Disco Elysium','The Last of Us Part II','Sekiro: Shadows Die Twice','Astro Bot','Hollow Knight: Silksong']};
+async function wallPosters(u){
+  const key='kernel-wall-'+u;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<7*864e5&&c.v.length>8)return c.v}catch(_){}
+  const titles=u==='all'?WALL.cine.slice(0,22).concat(WALL.game.slice(0,22)):WALL[u];
+  const pm=await posterMap(titles,300);const v=titles.map(t=>pm[t]).filter(Boolean);
+  if(u==='all'){for(let i=v.length-1;i>0;i--){const j=(i*7)%(i+1);[v[i],v[j]]=[v[j],v[i]]}}
+  try{localStorage.setItem(key,JSON.stringify({t:Date.now(),v}))}catch(_){}return v;
+}
+function wallHTML(urls){if(!urls.length)return '';const rows=[0,1,2].map(r=>urls.filter((_,k)=>k%3===r));return rows.map(r=>{const a=r.length<6?r.concat(r,r):r;return `<div class="wr">${a.concat(a).map(u=>`<div class="wp"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`).join('')}</div>`}).join('')}
+async function fillWall(el,u){if(!el)return;let urls=[];
+  if(u!=='all'){urls=items(u).map(i=>imgSrc(i.cover)).filter(x=>/^https:/.test(x));if(urls.length<15)urls=[]}
+  if(!urls.length){try{urls=await wallPosters(u)}catch(_){}}
+  if(el.isConnected)el.innerHTML=wallHTML(urls.slice(0,36));
+}
+const inColl=h=>Object.values(S.items).find(i=>(h.qid&&i.qid===h.qid)||(i.type===h.kind&&i.title.toLowerCase()===String(h.title).toLowerCase()&&(!h.year||!i.year||String(i.year)===String(h.year))));
+function catCover(h){const it={title:h.title,type:h.kind,hue:hue(h.title)%360};return h.poster?genCover(it)+`<img class="cv" src="${esc(h.poster)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`:genCover(it)}
+function dcardHTML(h){const ic=inColl(h);return `<button class="dcard" data-cq="${esc(h.qid)}"><div class="poster">${catCover(h)}${ic?'<span class="in">Dans ta collection</span>':''}</div><b>${esc(h.title)}</b><span>${esc(TYPES[h.kind].s)}${h.year?' · '+esc(h.year):''}</span></button>`}
+function addFromCatalog(h,status){
+  const ex=inColl(h);if(ex)return ex;
+  const it={id:uid(),qid:h.qid,type:h.kind,title:h.title,year:h.year||'',creator:'',genres:[],status:status||'none',added:new Date().toISOString(),notes:{v:null,a:null,e:null},logs:[],shots:[]};
+  if(h.en)it.en=h.en;if(h.poster){it.cover=h.poster;it.coverAuto=true}
+  if(h.kind==='serie')it.seasons=Array.from({length:h.seasons||1},(_,k)=>({n:k+1,status:status==='done'?'done':'none',rating:null,notes:{v:null,a:null,e:null},logs:[]}));
+  if(status==='done'&&h.kind!=='serie')it.logs=[{d:today()}];
+  norm(it);setItem(it);award('add:'+it.id,5,'Ajout');
+  if(STANDALONE&&(h.kind==='serie'||!h.poster))setTimeout(()=>autoPosters([it],false,true),400);
+  return it;
+}
+const SL=k=>({done:{film:'Vu',serie:'Vue',jeu:'Fini'},want:{film:'À voir',serie:'À voir',jeu:'À jouer'}})[k];
+function cresHTML(h){const ic=inColl(h);return `<div class="cres"><div class="poster" ${ic?`data-open2="${esc(ic.id)}"`:''}>${catCover(h)}<span class="kchip">${esc(TYPES[h.kind].s)}</span></div><b>${esc(h.title)}</b><small>${esc(h.year||'')}${h.seasons&&h.kind==='serie'?' · '+h.seasons+' saison'+(h.seasons>1?'s':''):''}</small>
+  <div class="acts">${ic?`<button class="p" data-open2="${esc(ic.id)}">Ouvrir</button>`:`<button class="p" data-addc="${esc(h.qid)}" data-st="done">${SL('done')[h.kind]}</button><button data-addc="${esc(h.qid)}" data-st="want">${SL('want')[h.kind]}</button>`}</div></div>`}
+function findDialog(q=''){
+  const G=S.uni==='game',types=UNI[S.uni].types;
+  const s=openSheet(head(G?'Ajouter un jeu':'Ajouter un film ou une série')+`<div class="sbody">
+    <div class="cat-in"><form class="bigsearch" id="fF" style="margin:0;max-width:none;flex:1">${IC.search}<input id="fq" placeholder="${G?'Elden Ring, Zelda, Hades…':'Inception, Arcane, Dune…'}" value="${esc(q)}" autofocus autocomplete="off" aria-label="Recherche"></form></div>
+    <div id="fLocal"></div><div id="fRes"><p class="mut" style="margin:16px 0 0">Tape un titre : Kernel cherche dans tout le catalogue ${G?'des jeux vidéo':'des films et des séries'}.</p></div>
+    <p class="mut" style="font-size:13px;margin:20px 0 0">Pas dans les résultats ? <button class="linkbtn" data-manual>Ajouter à la main</button> · Catalogue : Wikidata et Wikipédia.</p></div>`);
+  let t=0,seq=0;
+  const run=async()=>{const v=$('#fq',s).value.trim(),my=++seq;
+    const loc=v?items().filter(i=>i.title.toLowerCase().includes(v.toLowerCase())).slice(0,10):[];
+    $('#fLocal',s).innerHTML=loc.length?`<div class="rowh"><h2>Dans ta collection</h2></div><div class="dstrip">${loc.map(i=>`<div class="dcard" data-open2="${esc(i.id)}">${posterHTML(i,{badge:false})}<b>${esc(i.title)}</b></div>`).join('')}</div>`:'';
+    if(v.length<2)return;
+    $('#fRes',s).innerHTML=`<div class="loadline"><span class="spin"></span>Recherche dans le catalogue…</div>`;
+    try{const r=await catalogSearch(v,types);if(my!==seq||!s.isConnected)return;
+      $('#fRes',s).innerHTML=r.length?`<div class="rowh"><h2>Catalogue</h2><span class="mut" style="font-size:13px">${r.length} résultat${r.length>1?'s':''}</span></div><div class="cat-res">${r.map(cresHTML).join('')}</div>`:`<p class="mut" style="margin-top:16px">Aucun ${G?'jeu':'film ni série'} trouvé pour « ${esc(v)} ».</p>`}
+    catch(_){if(my===seq)$('#fRes',s).innerHTML='<p class="mut" style="margin-top:16px">Le catalogue ne répond pas pour le moment. Réessaie dans un instant.</p>'}};
+  $('#fq',s).addEventListener('input',()=>{clearTimeout(t);t=setTimeout(run,300)});
+  $('#fF',s).onsubmit=e=>{e.preventDefault();clearTimeout(t);run()};
+  if(q)run();
+  s.addEventListener('click',e=>{
+    const o=e.target.closest('[data-open2]');if(o){closeSheet(s);setTimeout(()=>openItem(o.dataset.open2),230);return}
+    const a=e.target.closest('[data-addc]');if(a&&S.edit){const h=S.catReg[a.dataset.addc];if(!h)return;const it=addFromCatalog(h,a.dataset.st);
+      if(a.dataset.st==='done'){closeSheet(s);render();setTimeout(()=>openItem(it.id,it.type==='serie'?'1':null),240)}else{const c=a.closest('.acts');c.innerHTML=`<button class="p" data-open2="${esc(it.id)}">Ajouté ✓</button>`;toast('« '+it.title+' » ajouté à ta liste')}return}
+    if(e.target.closest('[data-manual]')){const v=$('#fq',s).value;closeSheet(s);setTimeout(()=>addDialog({title:v}),230)}
+  });
+}
+function catPreview(h){
+  const ic=inColl(h);
+  const s=openSheet(head(esc(TYPES[h.kind].s))+`<div class="sbody"><div class="det" style="grid-template-columns:200px minmax(0,1fr)"><div class="poster" style="cursor:default">${catCover(h)}</div>
+    <div style="display:grid;gap:14px;align-content:start"><h2 style="font-size:clamp(22px,3vw,32px);letter-spacing:-.03em">${esc(h.title)}</h2><p class="mut" style="margin:0">${esc(h.year||'')}</p>
+    <div class="row">${ic?`<button class="btn pri" data-open2="${esc(ic.id)}">Ouvrir ma fiche</button>`:`<button class="btn pri ed" data-addc="${esc(h.qid)}" data-st="done">${SL('done')[h.kind]} · noter</button><button class="btn ed" data-addc="${esc(h.qid)}" data-st="want">${SL('want')[h.kind]}</button>`}</div></div></div></div>`,'sm');
+  s.addEventListener('click',e=>{const o=e.target.closest('[data-open2]');if(o){closeSheet(s);setTimeout(()=>openItem(o.dataset.open2),230);return}
+    const a=e.target.closest('[data-addc]');if(a&&S.edit){const it=addFromCatalog(h,a.dataset.st);closeSheet(s);if(a.dataset.st==='done')setTimeout(()=>openItem(it.id,it.type==='serie'?'1':null),240);else toast('« '+it.title+' » ajouté à ta liste');render()}});
+}
+async function fillDiscover(box){
+  if(!box)return;const kinds=S.uni==='game'?['jeu']:['film','serie'];
+  const T={film:'Films marquants du moment',serie:'Séries du moment',jeu:'Jeux marquants du moment'};
+  box.innerHTML=kinds.map(k=>`<div class="rowh"><h2>${T[k]}</h2><span class="mut" style="font-size:13px">selon Wikipédia</span></div><div class="dstrip" data-dk="${k}">${'<div class="skel"></div>'.repeat(8)}</div>`).join('');
+  for(const k of kinds){const row=box.querySelector(`[data-dk="${k}"]`);
+    try{const hs=await discover(k);if(row&&row.isConnected)row.innerHTML=hs.map(dcardHTML).join('')||'<p class="mut">Rien à afficher pour le moment.</p>'}
+    catch(_){if(row&&row.isConnected)row.innerHTML='<p class="mut">Impossible de charger les nouveautés pour le moment.</p>'}}
+}
+
+/* ---------- Pop Pass : grains, niveaux, récompenses, défis ---------- */
+const SEASON={n:'Saison 1 · Avant-première',end:'2027-03-31',max:30,per:100};
+const REW=[[1,'title','Spectateur'],[2,'frame','beurre','Cadre Beurre'],[3,'banner','neon','Bannière Néon'],[4,'title','Mange-popcorn'],[5,'frame','arc','Cadre Arc-en-ciel'],[6,'theme','ticket','Export Ticket'],[7,'title','Critique en herbe'],[8,'banner','sun','Bannière Coucher de soleil'],[9,'frame','pixel','Cadre Pixel'],[10,'title','Fin connaisseur'],[11,'banner','gal','Bannière Galaxie'],[12,'frame','neon','Cadre Néon'],[13,'theme','arcade','Export Arcade'],[14,'title','Rat de vidéoclub'],[15,'banner','film','Bannière Pellicule'],[16,'frame','holo','Cadre Holographique'],[17,'title','Boss final'],[18,'banner','aur','Bannière Aurore'],[19,'theme','or','Export Or'],[20,'title','Légende du canapé'],[21,'frame','flam','Cadre Flammes'],[22,'banner','arc','Bannière Arcade'],[23,'title','Programmateur'],[24,'frame','diam','Cadre Diamant'],[25,'banner','red','Bannière Tapis rouge'],[26,'theme','neon','Export Néon'],[27,'title','Grand critique'],[28,'frame','ecl','Cadre Éclipse'],[29,'banner','holo','Bannière Holographique'],[30,'frame','or','Cadre Kernel d’or']].map(([l,t,v,n])=>({l,t,v,n:n||v}));
+const EXPT={ticket:{bg:'#17110b',a:'#ffcb3a',b:'#e8853a'},arcade:{bg:'#0b0820',a:'#ff4fd8',b:'#3f86ff'},or:{bg:'#0d0b06',a:'#fff3b0',b:'#c99a1e'},neon:{bg:'#05050a',a:'#4dd4ff',b:'#ff4fd8'}};
+const EARN=[['Ajouter un titre',5],['Donner des étoiles',10],['Donner les trois notes',15],['Écrire une critique (40 caractères et plus)',25],['Ajouter une date de visionnage',5],['Créer une tier list',20],['Terminer une tier list (8 titres et plus)',50],['Passer sur Kernel chaque jour',10],['Compléter ton profil',40],['Choisir tes 5 favoris',30],['Créer ton compte',50]];
+const CH=[['rate','Note 5 titres',5,60],['review','Écris 2 critiques',2,70],['add','Ajoute 8 titres',8,40],['notes','Donne les trois notes à 3 titres',3,60],['log','Ajoute 4 dates de visionnage',4,40],['tier','Crée une tier list',1,50],['day','Passe sur Kernel 4 jours',4,50],['tierdone','Termine une tier list',1,80]];
+function pass(){const P=S.profile.pass||(S.profile.pass={});P.xp=P.xp||0;P.got=P.got||{};P.ev=P.ev||[];P.claimed=P.claimed||[];P.eq=P.eq||{};return P}
+const lvl=xp=>Math.min(SEASON.max,Math.floor(xp/SEASON.per));
+const lvlPct=xp=>lvl(xp)>=SEASON.max?100:Math.round(xp%SEASON.per/SEASON.per*100);
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+const weekIdx=()=>Math.round((weekStart().getTime()-new Date(2026,0,5).getTime())/6048e5);
+function weekly(){const w=weekIdx(),ws=weekStart().getTime(),P=pass();return [0,1,2].map(j=>CH[((w*3+j)%CH.length+CH.length)%CH.length]).map(([k,n,goal,pts])=>({k,n,goal,pts,c:Math.min(goal,P.ev.filter(e=>e[0]>=ws&&e[1]===k).length),done:!!P.got['ch:'+w+':'+k]}))}
+function checkChallenges(){weekly().forEach(c=>{if(!c.done&&c.c>=c.goal)award('ch:'+weekIdx()+':'+c.k,c.pts,'Défi réussi')})}
+function award(key,pts,label){
+  if(!S.edit||S.viewing)return 0;const P=pass();if(P.got[key])return 0;
+  P.got[key]=Date.now();const before=lvl(P.xp);P.xp+=pts;P.ev.push([Date.now(),key.split(':')[0]]);if(P.ev.length>800)P.ev.splice(0,P.ev.length-800);
+  save('meta','profile');xpToast(pts,label);drawPass();
+  const after=lvl(P.xp);if(after>before)setTimeout(()=>levelUp(after),900);
+  if(!key.startsWith('ch:'))setTimeout(checkChallenges,50);
+  return pts;
+}
+function xpToast(p,label){$$('.xpt').forEach(x=>x.remove());const t=document.createElement('div');t.className='xpt';t.textContent=`+${p} grains${label?' · '+label:''}`;document.body.append(t);setTimeout(()=>t.remove(),2000)}
+function drawPass(){const P=pass(),c=$('#passChip');if(!c)return;c.querySelector('.ring').style.setProperty('--p',lvlPct(P.xp));$('#pcL').textContent=lvl(P.xp)}
+function confetti(n=70){if(RM)return;const cols=['#ffcb3a','#ff3d2e','#ff4fd8','#3f86ff','#a9e34b','#fff'];for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.setProperty('--dx',(Math.random()*200-100)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=(2+Math.random()*1.4)+'s';document.body.append(c);setTimeout(()=>c.remove(),4200)}}
+function rewardPrev(r,size=1){
+  if(r.t==='frame')return `<span class="fr fr-${r.v}">${avatarHTML(Math.round(46*size))}</span>`;
+  if(r.t==='banner')return `<div class="bn-${r.v}" style="width:100%;height:100%"></div>`;
+  if(r.t==='title')return `<span class="ptitle">${esc(r.v)}</span>`;
+  const T=EXPT[r.v];return `<div style="width:100%;height:100%;background:${T.bg};display:grid;gap:4px;padding:10px;align-content:center">${[0,1,2].map(k=>`<div style="display:flex;gap:4px"><i style="width:16px;height:16px;border-radius:4px;background:${TIERCOL[k]}"></i>${('<i style="width:12px;height:16px;border-radius:3px;background:'+(k%2?T.b:T.a)+';opacity:.8"></i>').repeat(4-k)}</div>`).join('')}</div>`;
+}
+function levelUp(L){
+  const r=REW.find(x=>x.l===L);confetti();
+  const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div class="lvbox"><p class="mut" style="margin:0;font-weight:700">Pop Pass · niveau atteint</p><div class="lvn">${L}</div>${r?`<div class="tk claim" style="width:200px;min-height:0;animation:none"><div class="rv2">${rewardPrev(r,1.2)}</div><b>${esc(r.n)}</b></div>`:''}<div class="row" style="justify-content:center">${r?`<button class="btn pri" data-claim="${L}">Récupérer</button>`:''}<button class="btn" data-x>Continuer</button></div></div>`;
+  document.body.append(o);
+  o.addEventListener('click',e=>{const c=e.target.closest('[data-claim]');if(c){claim(+c.dataset.claim);o.remove();return}if(e.target===o||e.target.closest('[data-x]'))o.remove()});
+}
+function claim(L){const P=pass(),r=REW.find(x=>x.l===L);if(!r||L>lvl(P.xp)||P.claimed.includes(L))return;P.claimed.push(L);if(r.t!=='title'||!P.eq.title)P.eq[r.t]=r.v;if(r.t==='title')P.eq.title=r.v;save('meta','profile');confetti(40);toast('« '+r.n+' » récupéré et équipé');drawMe();if(view==='pass'||view==='profil')render()}
+function equip(t,v){const P=pass();P.eq[t]=P.eq[t]===v?null:v;save('meta','profile');drawMe();render()}
+function framed(size){const f=pass().eq.frame;return f?`<span class="fr fr-${esc(f)}">${avatarHTML(size)}</span>`:avatarHTML(size)}
+function vPass(){
+  const P=pass(),L=lvl(P.xp),pct=lvlPct(P.xp),days=Math.max(0,Math.ceil((new Date(SEASON.end)-new Date())/864e5));
+  const next=REW.find(r=>r.l>L);const wk=weekly();const toClaim=REW.filter(r=>r.l<=L&&!P.claimed.includes(r.l)).length;
+  afterFns.push(()=>{const t=$('#track');const cur=t&&t.querySelector('.claim,.tk:not(.got)');if(cur)t.scrollLeft=Math.max(0,cur.offsetLeft-40)});
+  return `<section class="passhero"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><p class="mut" style="margin:0 0 6px;font-weight:700">Pop Pass · ${esc(SEASON.n)}</p><h1 style="font-size:clamp(28px,4vw,46px);letter-spacing:-.04em">Gagne des grains, débloque ton style.</h1></div><span class="modechip">Fin de saison dans ${days} jour${days>1?'s':''}</span></div>
+    <div class="lvl"><b class="grad">${L}</b><div style="flex:1 1 260px;display:grid;gap:8px"><div class="row" style="justify-content:space-between;font-size:14px"><span><b>${P.xp}</b> grains au total</span><span class="mut">${L>=SEASON.max?'Niveau maximum':`${SEASON.per-P.xp%SEASON.per} grains avant le niveau ${L+1}`}</span></div><div class="pbar"><i style="width:${pct}%"></i></div>${next?`<span class="mut" style="font-size:14px">Prochaine récompense : <b style="color:var(--ink)">${esc(next.n)}</b> au niveau ${next.l}</span>`:''}</div></div>
+    ${toClaim?`<div class="authmsg">${toClaim} récompense${toClaim>1?'s':''} à récupérer dans la piste ci-dessous.</div>`:''}</section>
+  <div class="rowh"><h2>La piste</h2><span class="mut" style="font-size:13px">${P.claimed.length} / ${REW.length} récupérées</span></div>
+  <div class="track" id="track">${REW.map(r=>{const got=P.claimed.includes(r.l),can=r.l<=L&&!got,eq=P.eq[r.t]===r.v;return `<div class="tk ${got?'got':can?'claim':'lock'}"><span class="tn">Niveau ${r.l}</span><div class="rv2">${rewardPrev(r)}</div><b style="font-size:14px">${esc(r.n)}</b><small>${{frame:'Cadre de photo',banner:'Bannière de profil',title:'Titre de profil',theme:'Thème d’export'}[r.t]}</small>${can?`<button class="btn pri" data-claim="${r.l}">Récupérer</button>`:got?`<button class="btn ${eq?'on':''}" data-equip="${r.t}" data-v="${esc(r.v)}">${eq?'Équipé':'Équiper'}</button>`:`<small>Verrouillé</small>`}</div>`}).join('')}</div>
+  <div class="bento" style="margin-top:6px">
+    <section class="tile s6" style="--i:0"><h3>Défis de la semaine <span class="mut" style="font:500 13px 'Instrument Sans',sans-serif">nouveaux chaque lundi</span></h3><div class="chal">${wk.map(c=>`<div><span>${esc(c.n)}${c.done?' · <b style="color:var(--a)">réussi</b>':''}</span><b>+${c.pts}</b><div class="pbar"><i style="width:${c.c/c.goal*100}%"></i></div><span class="mut" style="font-size:12px">${c.c} / ${c.goal}</span></div>`).join('')}</div></section>
+    <section class="tile s6" style="--i:1"><h3>Comment gagner des grains</h3>${EARN.map(([t,p])=>`<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><span>${t}</span><b>+${p}</b></div>`).join('')}<p class="mut" style="font-size:13px;margin:10px 0 0">Chaque action ne rapporte qu’une fois par titre ou par saison. Les grains n’ont aucune valeur en argent et ne s’échangent pas.</p></section>
+  </div>`;
+}
+function passCard(){
+  const P=pass(),L=lvl(P.xp),pct=lvlPct(P.xp),wk=weekly(),next=REW.find(r=>r.l>L),toClaim=REW.filter(r=>r.l<=L&&!P.claimed.includes(r.l)).length;
+  return `<h3>Pop Pass <a href="#pass">Voir la piste</a></h3><div class="row" style="gap:14px"><b class="grad" style="font:800 44px/1 Unbounded,sans-serif">${L}</b><div style="flex:1;display:grid;gap:6px"><div class="pbar"><i style="width:${pct}%"></i></div><span class="mut" style="font-size:13px">${next?`Niveau ${next.l} : ${esc(next.n)}`:'Niveau maximum'}</span></div></div>
+  ${toClaim?`<a class="btn pri" href="#pass" style="justify-content:center">${toClaim} récompense${toClaim>1?'s':''} à récupérer</a>`:''}
+  <div class="chal">${wk.map(c=>`<div><span>${esc(c.n)}</span><b class="mut" style="font-size:13px">${c.done?'✓':c.c+'/'+c.goal}</b><div class="pbar"><i style="width:${c.c/c.goal*100}%"></i></div></div>`).join('')}</div>`;
+}
+
+/* ---------- Comptes (Supabase : Google, Discord, e-mail) ---------- */
+const SB={url:'',key:''};
+let sb=null,cloudT=0,cloudBusy=false;S.user=null;
+const sbReady=()=>!!(SB.url&&SB.key);
+function loadSB(){if(!sbReady())return Promise.resolve(null);if(window.supabase)return Promise.resolve(window.supabase);
+  return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=()=>ok(window.supabase);s.onerror=ko;document.head.append(s)})}
+async function initAuth(){
+  if(!sbReady())return;
+  try{const lib=await loadSB();sb=lib.createClient(SB.url,SB.key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+    const {data}=await sb.auth.getSession();await onUser(data.session?.user||null,true);
+    sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')onUser(ses?.user||null);if(ev==='PASSWORD_RECOVERY')newPassDialog()});
+    if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+  }catch(e){console.warn('auth',e)}
+}
+async function onUser(u,first){
+  const was=S.user?.id;S.user=u;document.body.classList.toggle('logged',!!u);
+  if(u&&was!==u.id){await cloudLoad();award('account',50,'Compte créé');
+    if(!first||location.hash==='#bienvenue'||!location.hash){if(view==='bienvenue'){location.hash='#accueil'}}
+    toast('Connecté'+(u.email?' · '+u.email:''))}
+  drawMe();if(!first||u)render();
+}
+async function cloudLoad(){
+  if(!sb||!S.user)return;
+  try{const {data,error}=await sb.from('kernel_profiles').select('data,handle,public').eq('id',S.user.id).maybeSingle();if(error)throw error;
+    const d=data?.data||{};
+    S.items=Object.assign({},S.items,d.items||{});S.lists=Object.assign({},S.lists,d.lists||{});
+    if(d.profile)S.profile=Object.assign({},S.profile,d.profile);
+    const P=pass(),cp=d.profile?.pass;if(cp){P.xp=Math.max(P.xp,cp.xp||0)}
+    if(!S.profile.name){const m=S.user.user_metadata||{};S.profile.name=m.full_name||m.name||m.user_name||(S.user.email||'').split('@')[0]}
+    if(!S.profile.avatar){const a=S.user.user_metadata?.avatar_url;if(a)S.profile.avatar=a}
+    S.profile.public=data?data.public!==false:true;
+    normAll();saveLocal();cloudSave(true);
+  }catch(e){console.warn(e);toast('Impossible de charger ton compte pour le moment')}
+}
+function cloudSave(now){
+  if(!sb||!S.user)return;clearTimeout(cloudT);
+  cloudT=setTimeout(async()=>{if(cloudBusy){cloudSave();return}cloudBusy=true;
+    try{const h=(S.profile.handle||'').toLowerCase()||null;
+      const {error}=await sb.from('kernel_profiles').upsert({id:S.user.id,handle:h,public:S.profile.public!==false,data:{items:S.items,lists:S.lists,profile:S.profile},updated_at:new Date().toISOString()});
+      if(error){if(/duplicate|unique/i.test(error.message)){toast('Cet identifiant est déjà pris');S.profile.handle=''}else throw error}
+    }catch(e){console.warn(e)}cloudBusy=false},now?50:1200);
+}
+async function uploadMedia(blob,ext='webp'){
+  if(!sb||!S.user)return null;const path=`${S.user.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${ext}`;
+  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:blob.type||'image/'+ext,upsert:false});if(error){console.warn(error);return null}
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+function authDialog(mode='login'){
+  const s=openSheet(`<div class="auth"><button class="iconbtn" data-close aria-label="Fermer" style="position:absolute;top:14px;right:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <i class="lg" style="width:54px;height:54px;justify-self:center"></i>
+    <h2 id="auT" style="text-align:center"></h2><p class="mut" id="auS" style="text-align:center;margin:-6px 0 4px"></p>
+    <button class="oauth" data-prov="google"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continuer avec Google</button>
+    <button class="oauth dc" data-prov="discord"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5A20.3 20.3 0 0 0 .1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3A20.2 20.2 0 0 0 20.3 4.4zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Continuer avec Discord</button>
+    <div class="or">ou avec ton adresse e-mail</div>
+    <form id="auF" style="display:grid;gap:10px">
+      <input class="t" type="email" name="email" placeholder="Adresse e-mail" autocomplete="email" required>
+      <input class="t" type="password" name="pw" placeholder="Mot de passe (8 caractères et plus)" minlength="8" autocomplete="current-password" required>
+      <label class="row" id="auCgu" style="gap:10px;font-size:13px;align-items:flex-start"><input type="checkbox" name="cgu" style="margin-top:3px"> <span>J’ai 15 ans ou plus et j’accepte les <a href="#cgu" data-close>conditions d’utilisation</a> et la <a href="#confidentialite" data-close>politique de confidentialité</a>.</span></label>
+      <button class="btn pri" id="auGo" style="justify-content:center"></button>
+    </form>
+    <div class="authmsg" id="auM" hidden></div>
+    <p class="mut" style="text-align:center;font-size:14px;margin:0" id="auSw"></p>
+    <button class="linkbtn" id="auForgot" style="justify-self:center;font-size:13px">Mot de passe oublié ?</button></div>`,'sm auths');
+  const F=$('#auF',s),M=$('#auM',s);
+  const set=m=>{mode=m;const up=m==='signup';$('#auT',s).textContent=up?'Créer ton compte':'Content de te revoir';$('#auS',s).textContent=up?'Gratuit. Tes notes et tes tier lists te suivent partout.':'Connecte-toi pour retrouver ta collection.';
+    $('#auGo',s).textContent=up?'Créer mon compte':'Se connecter';$('#auCgu',s).hidden=!up;F.pw.autocomplete=up?'new-password':'current-password';$('#auForgot',s).hidden=up;
+    $('#auSw',s).innerHTML=up?'Déjà un compte ? <button class="linkbtn" data-sw="login">Se connecter</button>':'Pas encore de compte ? <button class="linkbtn" data-sw="signup">Créer un compte</button>';M.hidden=true};
+  set(mode);
+  const msg=(t,ok)=>{M.hidden=false;M.className='authmsg'+(ok?' ok':' ko');M.textContent=t};
+  const need=()=>{if(sbReady())return false;msg('Les comptes arrivent très vite : la connexion n’est pas encore branchée sur ce site. En attendant, tout reste enregistré dans ce navigateur.');return true};
+  s.addEventListener('click',async e=>{
+    const sw=e.target.closest('[data-sw]');if(sw){set(sw.dataset.sw);return}
+    const p=e.target.closest('[data-prov]');if(p){if(need())return;if(mode==='signup'&&!F.cgu.checked){msg('Coche la case pour accepter les conditions d’utilisation.');return}
+      p.disabled=true;const {error}=await sb.auth.signInWithOAuth({provider:p.dataset.prov,options:{redirectTo:location.origin+location.pathname}});if(error){p.disabled=false;msg(frErr(error))}return}
+    if(e.target.closest('#auForgot')){if(need())return;const em=F.email.value.trim();if(!em){msg('Écris ton adresse e-mail, puis clique à nouveau sur « Mot de passe oublié ».');F.email.focus();return}
+      const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});msg(error?frErr(error):'Si un compte existe avec cette adresse, un lien de réinitialisation vient de partir.',!error)}
+  });
+  F.onsubmit=async e=>{e.preventDefault();if(need())return;const em=F.email.value.trim(),pw=F.pw.value;const b=$('#auGo',s);
+    if(mode==='signup'&&!F.cgu.checked){msg('Coche la case pour accepter les conditions d’utilisation.');return}
+    b.disabled=true;b.innerHTML='<span class="spin"></span>';
+    const r=mode==='signup'?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email:em,password:pw});
+    b.disabled=false;set(mode);
+    if(r.error){msg(frErr(r.error));return}
+    if(mode==='signup'&&!r.data.session){msg('Presque fini : clique sur le lien reçu par e-mail pour confirmer ton adresse.',true);return}
+    closeSheet(s)};
+}
+function frErr(e){const m=(e&&e.message)||'';
+  if(/Invalid login/i.test(m))return 'Adresse e-mail ou mot de passe incorrect.';if(/already registered|already exists/i.test(m))return 'Un compte existe déjà avec cette adresse. Connecte-toi.';
+  if(/Email not confirmed/i.test(m))return 'Confirme d’abord ton adresse avec le lien reçu par e-mail.';if(/rate|too many/i.test(m))return 'Trop d’essais. Patiente une minute.';
+  if(/provider is not enabled/i.test(m))return 'Ce mode de connexion n’est pas encore activé.';if(/password/i.test(m))return 'Mot de passe trop faible : 8 caractères au minimum.';return 'Une erreur est survenue. Réessaie.'}
+function newPassDialog(){const s=openSheet(head('Nouveau mot de passe')+`<form class="sbody" style="display:grid;gap:12px" id="npF"><input class="t" type="password" name="pw" minlength="8" placeholder="Nouveau mot de passe" autocomplete="new-password" required autofocus><button class="btn pri">Enregistrer</button></form>`,'sm');
+  $('#npF',s).onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:e.target.pw.value});if(error)toast(frErr(error));else{closeSheet(s);toast('Mot de passe changé')}}}
+async function logout(){if(sb)await sb.auth.signOut();S.user=null;document.body.classList.remove('logged');drawMe();render();toast('Déconnecté. Tes données restent aussi dans ce navigateur.')}
+async function deleteAccount(){
+  if(!sb||!S.user)return;
+  confirmBox('Supprimer ton compte ?','Ton profil en ligne, tes notes et tes images envoyées seront effacés de nos serveurs. Ce qui est dans ce navigateur reste là. C’est définitif.','Supprimer définitivement',async()=>{
+    try{const {data:files}=await sb.storage.from('media').list(S.user.id,{limit:1000});if(files?.length)await sb.storage.from('media').remove(files.map(f=>S.user.id+'/'+f.name));
+      await sb.from('kernel_profiles').delete().eq('id',S.user.id);try{await sb.rpc('delete_my_account')}catch(_){}}catch(e){console.warn(e)}
+    await logout();toast('Compte supprimé')});
+}
+function confirmBox(t,txt,ok,cb){const s=openSheet(head(esc(t))+`<div class="sbody" style="display:grid;gap:16px"><p style="margin:0">${esc(txt)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="cfOk" style="background:#ff3d2e;color:#fff">${esc(ok)}</button></div></div>`,'sm');$('#cfOk',s).onclick=()=>{closeSheet(s);cb()}}
+/* Profil public : #u-pseudo */
+async function loadPublic(h){
+  S.pub={loading:true,h};
+  if(!sbReady()){S.pub={h,err:'Les profils publics seront disponibles dès que les comptes seront branchés.'};if(view.startsWith('u-'))render();return}
+  try{if(!sb){const lib=await loadSB();sb=sb||lib.createClient(SB.url,SB.key)}
+    const {data,error}=await sb.from('kernel_profiles').select('data,handle').eq('handle',h.toLowerCase()).eq('public',true).maybeSingle();if(error)throw error;
+    S.pub=data?{d:data.data||{},h}:{h,err:'Aucun profil public à ce nom.'};}catch(e){S.pub={h,err:'Impossible de charger ce profil pour le moment.'}}
+  if(view.startsWith('u-'))render();
+}
+function vPublic(h){
+  const P=S.pub;if(!P||P.h!==h){setTimeout(()=>loadPublic(h));return '<div class="loadline"><span class="spin"></span>Chargement du profil…</div>'}
+  if(P.loading)return '<div class="loadline"><span class="spin"></span>Chargement du profil…</div>';
+  if(P.err)return `<div class="tile empty">${esc(P.err)} <a href="#accueil">Retour</a></div>`;
+  const d=P.d,pr=d.profile||{},its=d.items||{},eq=pr.pass?.eq||{};const L=lvl(pr.pass?.xp||0);
+  const card=id=>{const it=its[id];return it?`<div>${posterHTML(it,{badge:false})}<div style="font-size:13px;margin-top:6px;font-weight:600">${esc(it.title)}</div></div>`:''};
+  const rec=Object.values(its).filter(i=>i.rating).sort((a,b)=>(lastLog(b)||'').localeCompare(lastLog(a)||'')).slice(0,12);
+  const av=pr.avatar?`<img src="${esc(imgSrc(pr.avatar))}" alt="" style="width:112px;height:112px">`:`<span class="ini" style="width:112px;height:112px;font-size:40px">${esc((pr.name||'?')[0].toUpperCase())}</span>`;
+  return `<section class="tile pbanner" style="--i:0"><div class="pcover ${eq.banner?'bn-'+esc(eq.banner):''}"></div><div class="pmain"><span class="${eq.frame?'fr fr-'+esc(eq.frame):''} avbtn big">${av}</span><div style="flex:1 1 260px"><h1 style="font-size:clamp(28px,4vw,44px)">${esc(pr.name||P.h)}</h1>${eq.title?`<span class="ptitle">${esc(eq.title)}</span>`:''}<p class="mut" style="margin:6px 0 0">@${esc(P.h)} · Pop Pass niveau ${L}</p>${pr.bio?`<p style="margin:10px 0 0;max-width:60ch">${esc(pr.bio)}</p>`:''}</div></div></section>
+  <div class="bento" style="margin-top:16px"><section class="tile s12" style="--i:1"><h3>Films et séries préférés</h3><div class="fav5">${(pr.favs?.cine||[]).map(card).join('')||'<p class="mut">Pas encore choisis.</p>'}</div></section>
+  <section class="tile s12" style="--i:2"><h3>Jeux préférés</h3><div class="fav5">${(pr.favs?.game||[]).map(card).join('')||'<p class="mut">Pas encore choisis.</p>'}</div></section>
+  ${rec.length?`<section class="tile s12" style="--i:3"><h3>Dernières notes</h3><div class="dstrip">${rec.map(i=>`<div class="dcard">${posterHTML(i,{badge:false})}<b>${esc(i.title)}</b><span class="stars">${starsTxt(i.rating)}</span></div>`).join('')}</div></section>`:''}</div>`;
+}
+
+/* ---------- Page de présentation ---------- */
+function vLanding(){
+  afterFns.push(()=>{fillWall($('#lWall'),'all');$$('.uc').forEach(c=>{c.addEventListener('pointerenter',()=>document.documentElement.dataset.preview=c.dataset.enter);c.addEventListener('pointerleave',()=>delete document.documentElement.dataset.preview)})});
+  const logged=!!S.user;
+  return `<div class="land2">
+  <section class="lh2"><div class="wall" id="lWall"></div>
+    <i class="lg" style="width:76px;height:76px"></i>
+    <h1 style="font-size:clamp(38px,7vw,88px);letter-spacing:-.05em;line-height:.95;max-width:14ch">Note tout.<br><span class="grad">Classe tout.</span></h1>
+    <p style="max-width:52ch;margin:0;color:#d6d3dc;font-size:clamp(16px,1.6vw,19px)">Films, séries saison par saison, jeux vidéo : un carnet, des tier lists qui se rangent toutes seules, et un Pop Pass qui récompense chaque note.</p>
+    <div class="row" style="justify-content:center">${logged?`<a class="btn pri" href="#accueil">Ouvrir ma collection</a>`:`<button class="btn pri" data-act="signup">Créer un compte gratuit</button><button class="btn" data-act="login">Se connecter</button>`}</div>
+  </section>
+  <section><div class="rowh"><h2>Choisis ton côté</h2><span class="mut" style="font-size:14px">Tu peux changer quand tu veux, en haut de l’écran.</span></div>
+    <div class="unis" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+      <button class="uc game" data-enter="game"><div class="art"><svg class="dpad" viewBox="0 0 70 70" fill="none"><rect x="25" y="2" width="20" height="66" rx="6" fill="#ff4fd8" opacity=".85"/><rect x="2" y="25" width="66" height="20" rx="6" fill="#3f86ff" opacity=".85"/><circle cx="35" cy="35" r="6" fill="#0d0d10"/></svg><div class="pix">${Array.from({length:18},(_,n)=>`<i style="--n:${(n*7)%18}"></i>`).join('')}</div></div><b>Gaming</b><span>Tes jeux, tes heures, ton backlog. Tous les jeux du catalogue, import Steam.</span><em>Entrer côté jeux</em></button>
+      <button class="uc cine" data-enter="cine"><div class="art"><div class="beam"></div><div class="strip2">${'<i></i>'.repeat(10)}</div></div><b>Cinéma</b><span>Films et séries, chaque saison notée à part. Tout le catalogue, import Letterboxd.</span><em>Entrer côté ciné</em></button>
+    </div></section>
+  <section class="pillars">
+    <div class="pillar rv" style="--i:0"><span class="vstars" style="font-size:30px">★★★★½</span><h3>Note</h3><p>Des étoiles pour l’avis rapide, trois notes sur 10 pour aller plus loin : beauté visuelle, attachement, écriture.</p></div>
+    <div class="pillar rv" style="--i:1"><div style="display:grid;gap:6px">${['S','A','B'].map((t,k)=>`<div style="display:flex;gap:6px;align-items:center"><b style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#111;background:${TIERCOL[k]};font:800 12px Unbounded,sans-serif">${t}</b>${'<i style="width:20px;height:28px;border-radius:5px;background:#ffffff1f"></i>'.repeat(4-k)}</div>`).join('')}</div><h3>Classe</h3><p>Glisse tes titres à la main, ou laisse tes notes ranger la tier list. Exporte-la en image pour la partager.</p></div>
+    <div class="pillar rv" style="--i:2"><div class="pbar" style="margin-top:8px"><i style="width:64%"></i></div><h3>Pop Pass</h3><p>Chaque note, critique ou tier list rapporte des grains. Monte de niveau et débloque cadres, bannières et titres pour ton profil.</p></div>
+  </section>
+  ${logged?'':`<section style="text-align:center;display:grid;gap:16px;justify-items:center"><h2 style="font-size:clamp(26px,4vw,44px);letter-spacing:-.04em">Ton carnet te suit partout.</h2><p class="mut" style="margin:0;max-width:48ch">Connecte-toi avec Google, Discord ou ton e-mail : tes notes et tes tier lists sont sauvegardées en ligne.</p><button class="btn pri" data-act="signup">Créer un compte</button></section>`}
+  </div>`;
+}
+/* ---------- Accueil d'un univers ---------- */
+function vHome(){
+  const u=S.uni,all=items(),G=u==='game',name=S.profile.name||'';
+  const hi=new Date().getHours();
+  const greet=(G?(hi<6?'Encore une partie ?':hi<18?'On lance quoi aujourd’hui ?':'Session du soir ?'):(hi<6?'Une dernière séance ?':hi<18?'On regarde quoi aujourd’hui ?':'Ce soir, on regarde quoi ?')).replace(' ?',' ?');
+  const lists=Object.values(S.lists).filter(l=>listInUni(l)).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  const recent=all.filter(it=>lastLog(it)||isDone(it)).sort(byRecent).slice(0,16);
+  const prog=all.filter(it=>it.status==='prog').slice(0,6),want=all.filter(it=>it.status==='want').slice(0,16);
+  afterFns.push(()=>{fillWall($('#hWall'),u);fillDiscover($('#disc'));
+    const f=$('#hS');if(f)f.onsubmit=e=>{e.preventDefault();findDialog($('#hQ').value)};});
+  return `<section class="uhero"><div class="wall" id="hWall"></div>
+    <p class="mut" style="margin:0 0 8px;font-weight:700">${esc(name?'Salut '+name:(G?'Côté Gaming':'Côté Cinéma'))}</p><h1>${greet}</h1>
+    <p>${G?'Cherche n’importe quel jeu, note-le, range-le.':'Cherche n’importe quel film ou série, note-le, range-le.'}</p>
+    <form class="bigsearch" id="hS">${IC.search}<input id="hQ" placeholder="${G?'Rechercher un jeu…':'Rechercher un film, une série…'}" autocomplete="off" aria-label="Rechercher dans le catalogue"><button class="btn pri" style="min-height:40px">Chercher</button></form>
+  </section>
+  <div class="bento">
+    <section class="tile s4 passcard" style="--i:0">${passCard()}</section>
+    <section class="tile s8" style="--i:1"><h3>${prog.length?'En cours':(want.length?(G?'À jouer':'À voir'):'Pour commencer')} ${prog.length||want.length?`<a href="#collection">${G?'Mes jeux':'Ma collection'}</a>`:''}</h3>
+      ${prog.length?prog.map(i=>{const ss=seasonsOf(i);const dn=ss.filter(s=>s.status==='done').length;return `<div class="entry" data-open="${esc(i.id)}" style="grid-template-columns:46px minmax(0,1fr) auto;margin-bottom:8px">${posterHTML(i,{badge:false})}<div><b>${esc(i.title)}</b><div class="mut" style="font-size:13px">${i.type==='serie'?`${dn} / ${ss.length} saisons`:esc(TYPES[i.type].s)}${i.hours?' · '+esc(i.hours)+' h':''}</div>${i.type==='serie'?`<div class="pbar" style="margin-top:6px"><i style="width:${ss.length?dn/ss.length*100:0}%"></i></div>`:''}</div><span>→</span></div>`}).join('')
+      :want.length?`<div class="dstrip">${want.map(i=>`<div class="dcard" data-open="${esc(i.id)}">${posterHTML(i,{badge:false})}<b>${esc(i.title)}</b></div>`).join('')}</div>`
+      :`<div class="checklist"><button data-act="add"><span class="ck2">${IC.search}</span><span><b>${G?'Ajoute tes jeux':'Ajoute tes films et séries'}</b><br><span class="mut" style="font-size:13px">Tout le catalogue, en tapant un titre</span></span><span>→</span></button><button data-act="import"><span class="ck2">${IC.dl}</span><span><b>${G?'Importer Steam':'Importer Letterboxd'}</b><br><span class="mut" style="font-size:13px">Ta collection en une fois</span></span><span>→</span></button><button data-act="newtier"><span class="ck2">S</span><span><b>Crée une tier list</b><br><span class="mut" style="font-size:13px">Vide, ou à partir d’un modèle</span></span><span>→</span></button></div>`}</section>
+    ${trendTile(2)}
+  </div>
+  ${recent.length?`<div class="rowh"><h2>${G?'Dernières parties':'Derniers visionnages'}</h2><a href="#journal">Journal</a></div><div class="dstrip">${recent.map(i=>`<div class="dcard" data-open="${esc(i.id)}">${posterHTML(i,{badge:false})}<b>${esc(i.title)}</b><span class="stars">${starsTxt(iRating(i))}</span></div>`).join('')}</div>`:''}
+  ${lists.length?`<div class="rowh"><h2>Tes tier lists</h2><a href="#tiers">Toutes</a></div><div class="tlcards">${lists.slice(0,3).map((l,k)=>`<section class="tile" style="--i:${k}">${miniTier(l)}</section>`).join('')}</div>`:''}
+  <div id="disc"></div>`;
+}
+/* ---------- Profil ---------- */
+function vProfile(){
+  const allU=Object.values(S.items),P=pass(),eq=P.eq||{},L=lvl(P.xp);
+  const revs=[];allU.forEach(it=>{if((it.review||'').trim())revs.push({it,r:it,d:lastLog(it)||it.added||''});seasonsOf(it).forEach(s=>{if((s.review||'').trim())revs.push({it,s,r:s,d:(s.logs||[]).map(l=>l.d).sort().pop()||''})})});revs.sort((a,b)=>b.d.localeCompare(a.d));
+  const lists=Object.values(S.lists);
+  const ratings=allU.flatMap(it=>keysOf(it).map(k=>ent(k).rating).filter(Boolean));
+  const favRow=(k,label)=>{const f=S.profile.favs[k]||[];return `<section class="tile s12" style="--i:${k==='cine'?1:2}"><h3>${label} <span class="mut" style="font:500 13px 'Instrument Sans',sans-serif">${f.length} / 5</span></h3><div class="fav5">${[0,1,2,3,4].map(n=>{const it=S.items[f[n]];return it?`<div class="favc">${posterHTML(it,{badge:false})}<b style="font-size:13px;display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.title)}</b><button class="linkbtn ed" data-act="unfav" data-u="${k}" data-k="${n}" style="font-size:12px">Retirer</button></div>`:`<div class="favslot ed" data-act="fav" data-u="${k}" data-k="${n}">+ Choisir</div>`}).join('')}</div></section>`};
+  return `<div class="bento">
+  <section class="tile s12 pbanner" style="--i:0"><div class="pcover ${eq.banner?'bn-'+esc(eq.banner):''}"></div>
+    <div class="pmain"><button class="avbtn big" data-act="editprofile" aria-label="Changer la photo de profil">${framed(112)}</button>
+      <div style="flex:1 1 260px"><h1 style="font-size:clamp(28px,4vw,44px)">${esc(S.profile.name||'Ton nom')}</h1>${eq.title?`<span class="ptitle">${esc(eq.title)}</span>`:''}<p class="mut" style="margin:8px 0 0">${S.profile.handle?'@'+esc(S.profile.handle)+' · ':''}<a href="#pass" style="color:inherit">Pop Pass niveau ${L}</a></p>${S.profile.bio?`<p style="margin:10px 0 0;max-width:60ch;color:#d4d1da">${esc(S.profile.bio)}</p>`:''}</div>
+      <div class="row"><button class="btn ed" data-act="editprofile">Modifier</button>${S.user&&S.profile.handle&&S.profile.public!==false?`<button class="btn" data-act="sharelink">Copier mon lien</button>`:''}</div></div>
+    <div class="pstats">${[[allU.filter(i=>i.type==='film').length,'films'],[allU.filter(i=>i.type==='serie').length,'séries'],[allU.filter(i=>i.type==='jeu').length,'jeux'],[ratings.length,'notes'],[revs.length,'critiques'],[lists.length,'tier lists']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  </section>
+  ${favRow('cine','Films et séries préférés')}${favRow('game','Jeux préférés')}
+  <section class="tile s7" style="--i:3"><h3>Dernières critiques</h3>${revs.length?revs.slice(0,4).map(x=>`<div class="rev" data-open="${esc(x.it.id)}" ${x.s?`data-sn="${esc(x.s.n)}"`:''}><div class="row" style="justify-content:space-between"><b>${esc(x.it.title)}${x.s?' · S'+esc(x.s.n):''}</b><span class="stars">${starsTxt(x.r.rating)}</span></div><p class="${x.r.spoiler?'spoiler':''}">${esc(x.r.review.slice(0,240))}${x.r.review.length>240?'…':''}</p></div>`).join(''):`<p class="mut">Tes critiques apparaîtront ici. Une critique de 40 caractères et plus rapporte 25 grains.</p>`}</section>
+  <section class="tile s5" style="--i:4"><h3>Répartition des étoiles</h3>${histHTML(ratings)}</section>
+  </div>`;
+}
+function favDialog(k,u){
+  u=u||S.uni;let q='';const types=UNI[u].types;
+  const s=openSheet(head(u==='game'?'Choisir un jeu préféré':'Choisir un film ou une série préférée')+`<div class="sbody"><input class="t" id="fQ" placeholder="Filtrer ta collection, ou chercher dans le catalogue…" autofocus style="margin-bottom:14px"><div class="pickgrid" id="fG"></div><div id="fC"></div></div>`);
+  const mine=()=>Object.values(S.items).filter(i=>types.includes(i.type));
+  let t=0;
+  const draw=()=>{const r=mine().filter(i=>!q||i.title.toLowerCase().includes(q)).sort((a,b)=>(iRating(b)||0)-(iRating(a)||0));
+    $('#fG',s).innerHTML=r.map(i=>`<div class="pick" data-p="${esc(i.id)}"><div class="poster">${coverHTML(i)}</div><div style="font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.title)}</div></div>`).join('')||'';
+    clearTimeout(t);if(q.length>=2)t=setTimeout(async()=>{$('#fC',s).innerHTML='<div class="loadline"><span class="spin"></span>Catalogue…</div>';try{const h=(await catalogSearch(q,types)).filter(h=>!inColl(h));$('#fC',s).innerHTML=h.length?`<div class="rowh"><h2>Catalogue</h2></div><div class="pickgrid">${h.map(h=>`<div class="pick" data-cq="${esc(h.qid)}"><div class="poster">${catCover(h)}</div><div style="font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.title)}</div></div>`).join('')}</div>`:''}catch(_){$('#fC',s).innerHTML=''}},320);else $('#fC',s).innerHTML=''};
+  draw();$('#fQ',s).oninput=e=>{q=e.target.value.toLowerCase().trim();draw()};
+  const pick=id=>{const f=(S.profile.favs[u]||[]).filter(x=>x!==id);f.splice(Math.min(k,f.length),0,id);S.profile.favs[u]=f.slice(0,5);save('meta','profile');if(S.profile.favs[u].length>=5)award('favs:'+u,30,'Favoris');closeSheet(s);render()};
+  s.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){pick(p.dataset.p);return}const c=e.target.closest('[data-cq]');if(c){const h=S.catReg[c.dataset.cq];if(h)pick(addFromCatalog(h,'done').id)}});
+}
+/* ---------- Menu du profil ---------- */
+function drawMe(){const b=$('#meBtn');if(b)b.innerHTML=framed(34);drawPass();document.body.classList.toggle('logged',!!S.user)}
+function meMenu(){
+  const old=$('.memenu');if(old){old.remove();return}
+  const b=$('#meBtn').getBoundingClientRect();
+  const m=document.createElement('div');m.className='memenu';m.setAttribute('role','menu');
+  m.style.top=(b.bottom+10)+'px';m.style.right=Math.max(12,innerWidth-b.right)+'px';
+  m.innerHTML=`<div class="mmh">${framed(44)}<div><b>${esc(S.profile.name||'Ton profil')}</b><span class="mut">${S.user?esc(S.user.email||(S.profile.handle?'@'+S.profile.handle:'Connecté')):'Pas connecté'}</span></div></div>
+  <a href="#profil" role="menuitem">Mon profil</a>
+  <button data-act="editprofile" role="menuitem">Modifier le profil</button>
+  <a href="#reglages" role="menuitem">Réglages</a>
+  ${S.user?`<button data-act="logout" role="menuitem">Se déconnecter</button>`:`<button data-act="login" role="menuitem">Se connecter</button>`}`;
+  document.body.append(m);
+  const close=e=>{if(!m.contains(e.target)&&!e.target.closest('#meBtn')){m.remove();removeEventListener('pointerdown',close,true)}};
+  addEventListener('pointerdown',close,true);
+  m.addEventListener('click',e=>{if(e.target.closest('a,button')){m.remove();removeEventListener('pointerdown',close,true)}});
+}
+/* ---------- Réglages ---------- */
+function vSettings(){
+  const u=S.user,link=S.profile.handle?location.origin+location.pathname+'#u-'+S.profile.handle:'';
+  return `<div class="ph-head"><h1>Réglages</h1></div><div class="bento">
+  <section class="tile s6 set" style="--i:0"><h3>Compte</h3>${u?`<div class="row"><span>Connecté avec <b>${esc(u.email||u.user_metadata?.user_name||'ton compte')}</b>${u.app_metadata?.provider?` · ${esc({google:'Google',discord:'Discord',email:'e-mail'}[u.app_metadata.provider]||u.app_metadata.provider)}`:''}</span></div><p class="mut" style="margin:0;font-size:14px">Tes données sont sauvegardées en ligne et dans ce navigateur.</p><div class="row"><button class="btn" data-act="logout">Se déconnecter</button><button class="btn ghost" data-act="delaccount">Supprimer mon compte</button></div>`
+    :`<p style="margin:0">Tu n’es pas connecté : tes données restent dans ce navigateur uniquement.</p><div class="row"><button class="btn pri" data-act="signup">Créer un compte</button><button class="btn" data-act="login">Se connecter</button></div>`}</section>
+  <section class="tile s6 set" style="--i:1"><h3>Profil public</h3><div class="row" style="justify-content:space-between"><span>Rendre mon profil visible par lien</span><button class="switch ${S.profile.public!==false?'on':''}" data-act="pubtoggle" aria-label="Profil public"></button></div>
+    <p class="mut" style="margin:0;font-size:14px">${u?(S.profile.handle?`Ton lien : <b>${esc(link)}</b>`:'Choisis un identifiant dans « Modifier le profil » pour obtenir ton lien.'):'Disponible une fois connecté.'}</p>${u&&S.profile.handle?`<button class="btn" data-act="sharelink">Copier mon lien</button>`:''}</section>
+  ${STANDALONE?`<section class="tile s6 set" style="--i:2"><h3>Affiches</h3><p style="margin:0;font-size:14px">Kernel trouve les affiches sur Wikipédia et Steam. Avec une clé TMDB gratuite (themoviedb.org › Paramètres › API), les films et les séries ont des affiches en meilleure qualité, une par saison.</p><div class="row"><input class="t" id="tmdbIn" placeholder="Clé API TMDB" value="${esc(tmdbKey)}" style="flex:1 1 220px"><button class="btn" data-act="tmdbsave">Enregistrer</button></div><div class="row"><button class="btn" data-act="autopost">Chercher les affiches manquantes</button><button class="btn ghost" data-act="posters">Associer mes images</button></div></section>`:''}
+  <section class="tile s6 set" style="--i:3"><h3>Importer et sauvegarder</h3><p class="mut" style="margin:0;font-size:14px">Importe Steam, Letterboxd ou une liste. La sauvegarde copie tout en JSON pour le garder ailleurs.</p><div class="row"><button class="btn" data-act="import">${IC.dl}Importer</button><button class="btn" data-act="copyjson">Copier la sauvegarde</button></div></section>
+  <section class="tile s12 set" style="--i:4"><h3>À propos</h3><p class="mut" style="margin:0;font-size:14px">Catalogue : Wikidata (CC0) et Wikipédia. Jaquettes : Steam. Affiches facultatives : TMDB. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</p><div class="row"><a class="btn ghost" href="#cgu">Conditions d’utilisation</a><a class="btn ghost" href="#confidentialite">Confidentialité</a><a class="btn ghost" href="#mentions">Mentions légales</a></div></section>
+  </div>`;
+}
+/* ---------- Pages légales ---------- */
+const LEGAL_DATE='14 décembre 2026';
+function vLegal(k){
+  const P={
+  cgu:['Conditions d’utilisation',`<p>Ces conditions encadrent l’utilisation de Kernel, un site gratuit pour noter des films, des séries et des jeux vidéo, et les ranger dans des tier lists. En créant un compte ou en utilisant le site, tu les acceptes.</p>
+  <h2>1. Le service</h2><p>Kernel te permet de tenir un carnet personnel : ajouter des titres, les noter, écrire des critiques, créer des tier lists, les exporter en image et, si tu le souhaites, partager un profil public. Le service est fourni gratuitement, en l’état, sans garantie de disponibilité permanente. Il peut évoluer, être interrompu ou s’arrêter.</p>
+  <h2>2. Ton compte</h2><ul><li>Tu dois avoir au moins 15 ans pour créer un compte.</li><li>Tu peux te connecter avec Google, Discord ou une adresse e-mail. Tu es responsable de la sécurité de ton accès.</li><li>Un seul compte par personne. Ton identifiant ne doit pas usurper l’identité de quelqu’un, ni être injurieux.</li><li>Tu peux supprimer ton compte à tout moment depuis Réglages.</li></ul>
+  <h2>3. Ce que tu publies</h2><p>Tu restes propriétaire de tes notes, critiques et tier lists. En rendant ton profil public, tu autorises Kernel à les afficher à toute personne qui a le lien. Tu t’engages à ne publier ni contenu illégal, haineux, harcelant ou à caractère sexuel, ni données personnelles d’autrui, ni images dont tu n’as pas les droits. Signale les spoilers avec l’option prévue.</p>
+  <h2>4. Images et données des œuvres</h2><p>Les titres, années et affiches proviennent de sources tierces : Wikidata, Wikipédia, Steam et, si tu ajoutes ta clé, TMDB. Les affiches et jaquettes appartiennent à leurs ayants droit ; Kernel les affiche à titre d’illustration. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</p>
+  <h2>5. Pop Pass et grains</h2><p>Le Pop Pass récompense ton activité avec des « grains » et des récompenses cosmétiques (cadres, bannières, titres, thèmes d’export). Les grains n’ont aucune valeur monétaire, ne s’achètent pas, ne s’échangent pas et ne se convertissent pas. Les saisons, barèmes et récompenses peuvent changer. Les tentatives de triche (automatisation, abus) peuvent entraîner la remise à zéro du Pop Pass.</p>
+  <h2>6. Suspension</h2><p>Kernel peut retirer un contenu ou suspendre un compte qui ne respecte pas ces conditions.</p>
+  <h2>7. Responsabilité</h2><p>Kernel ne peut être tenu responsable d’une perte de données. Garde une sauvegarde (Réglages › Copier la sauvegarde).</p>
+  <h2>8. Changements et droit applicable</h2><p>Ces conditions peuvent être mises à jour ; la date ci-dessous changera alors. Elles sont soumises au droit français.</p>`],
+  confidentialite:['Politique de confidentialité',`<p>Kernel collecte le moins de données possible et ne les vend à personne. Pas de publicité, pas de traceur publicitaire.</p>
+  <h2>Ce qui est collecté</h2><ul><li><b>Sans compte :</b> rien n’est envoyé à nos serveurs. Ta collection reste dans le stockage de ton navigateur.</li><li><b>Avec un compte :</b> ton adresse e-mail, et le nom et la photo fournis par Google ou Discord si tu passes par eux ; tes titres, notes, critiques, tier lists, favoris, progression du Pop Pass, et les images que tu envoies.</li></ul>
+  <h2>Pourquoi</h2><p>Uniquement pour faire fonctionner le service : te connecter, sauvegarder ta collection et afficher ton profil public si tu l’as activé. La base légale est l’exécution du service que tu demandes.</p>
+  <h2>Où sont les données</h2><ul><li>Le site est hébergé par GitHub Pages (GitHub, Inc.).</li><li>Les comptes et les données en ligne sont gérés par Supabase.</li><li>Pour trouver les titres et les affiches, ton navigateur interroge directement Wikidata, Wikipédia, Steam et, si tu as ajouté ta clé, TMDB. Ces services voient alors ton adresse IP, comme pour toute visite de leurs sites.</li><li>La connexion avec Google ou Discord est soumise à leurs propres politiques.</li></ul>
+  <h2>Durée</h2><p>Tes données sont gardées tant que ton compte existe. La suppression du compte (Réglages) efface ton profil en ligne et les images envoyées.</p>
+  <h2>Tes droits</h2><p>Tu peux accéder à tes données, les corriger, les exporter (sauvegarde JSON), les supprimer et t’opposer à leur traitement. Pour toute demande, utilise l’adresse indiquée dans les mentions légales. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+  <h2>Stockage local</h2><p>Kernel utilise le stockage du navigateur pour ta collection, ton univers préféré et ta session de connexion. Ce stockage est nécessaire au fonctionnement et ne sert pas à te suivre.</p>`],
+  mentions:['Mentions légales',`<h2>Éditeur</h2><p>Kernel est un projet personnel et non commercial, publié par InsoPop. Contact : via le dépôt github.com/InsoPop/kernel.</p>
+  <h2>Hébergement</h2><p>GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p><p>Comptes et données : Supabase, Inc.</p>
+  <h2>Sources</h2><p>Données des œuvres : Wikidata (licence CC0) et Wikipédia (CC BY-SA). Jaquettes de jeux : Steam. Affiches facultatives : The Movie Database (TMDB). Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB. Les affiches, jaquettes et marques citées appartiennent à leurs propriétaires respectifs.</p>`]};
+  const [t,body]=P[k];
+  return `<article class="doc"><h1>${t}</h1><p class="mut">Dernière mise à jour : ${LEGAL_DATE}</p>${body}</article>`;
+}
+function footHTML(){return `<footer class="appfoot"><span><i class="lg" style="width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:6px"></i>Kernel</span><nav><a href="#cgu">Conditions d’utilisation</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a><a href="#bienvenue">Présentation</a></nav><span class="mut">Données : Wikidata · Wikipédia · Steam · TMDB</span></footer>`}
+
 /* ---------- Clics globaux ---------- */
 document.addEventListener('click',e=>{
   const en=e.target.closest('[data-enter]');if(en){const r=en.getBoundingClientRect();const then=en.dataset.then;switchUni(en.dataset.enter,e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2,true);if(then&&then.startsWith('tpl:')&&S.edit)setTimeout(()=>tplDialog(then.slice(4)),1150);return}
   const go=e.target.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
   const o=e.target.closest('[data-open]');if(o&&!e.target.closest('.sheet')){openItem(o.dataset.open,o.dataset.sn);return}
+  const cq=e.target.closest('[data-cq]');if(cq&&!e.target.closest('.sheet')){const h=S.catReg[cq.dataset.cq];h&&catPreview(h);return}
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+  if(act==='login'||act==='signup'){authDialog(act);return}
+  if(act==='logout'){logout();return}
   if(act==='export'){const l=S.lists[view.slice(5)];l&&exportTier(l);return}
   if(!S.edit&&act!=='copyjson')return;
-  if(act==='add')addDialog();
+  if(act==='add')findDialog();
+  if(act==='delaccount')deleteAccount();
+  if(act==='pubtoggle'){S.profile.public=S.profile.public===false;save('meta','profile');render()}
+  if(act==='sharelink'){const u=location.origin+location.pathname+'#u-'+S.profile.handle;navigator.clipboard.writeText(u).then(()=>toast('Lien copié'),()=>toast(u))}
   if(act==='import')importDialog();
   if(act==='demo')demo();
   if(act==='tpl')tplDialog(a.dataset.t);
   if(act==='autopost'){const l=S.lists[view.slice(5)];autoPosters(view.startsWith('tier-')&&l?listItems(l):items(),!!a.dataset.force)}
   if(act==='tmdbsave'){const v=($('#tmdbIn')||{}).value||'';tmdbKey=v.trim();try{localStorage.setItem('kernel-tmdb',tmdbKey)}catch(_){}toast(tmdbKey?'Clé TMDB enregistrée':'Clé TMDB retirée')}
-  if(act==='explore')location.hash='explorer';
+  if(act==='explore')location.hash='tiers';
   if(act==='posters')posterDialog();
   if(act==='editprofile')profileDialog();
   if(act==='postmode'){S.postMode=!S.postMode;document.body.classList.toggle('postmode',S.postMode);a.classList.toggle('on',S.postMode);toast(S.postMode?'Mode affiches : clique sur un titre pour choisir son image':'Mode affiches désactivé')}
   if(act==='newtier')newTierDialog();
-  if(act==='fav')favDialog(+a.dataset.k);
-  if(act==='unfav'){S.profile.favs[S.uni].splice(+a.dataset.k,1);save('meta','profile');render()}
+  if(act==='fav')favDialog(+a.dataset.k,a.dataset.u);
+  if(act==='unfav'){(S.profile.favs[a.dataset.u||S.uni]||[]).splice(+a.dataset.k,1);save('meta','profile');render()}
   if(act==='pickfor')pickDialog(S.lists[a.dataset.id]);
   const l=S.lists[view.slice(5)];
   if(act==='addtier'&&l){l.tiers.push({id:uid(),label:'?',color:TIERCOL[l.tiers.length%TIERCOL.length],min:0,ids:[]});reMin(l);touchList(l);renderBoard(l)}
@@ -1859,12 +2300,12 @@ app.addEventListener('input',e=>{
   if(e.target.id==='pName'){S.profile.name=e.target.value;save('meta','profile')}
   if(e.target.id==='pBio'){S.profile.bio=e.target.value;save('meta','profile')}
 });
-$('#addBtn').onclick=()=>addDialog();
-$('#searchBtn').onclick=()=>searchDialog();
+$('#addBtn').onclick=()=>findDialog();
+$('#searchBtn').onclick=()=>findDialog();
 $('#meBtn').onclick=meMenu;
 
 /* ---------- Démarrage ---------- */
-loadLocal();drawMe();route();requestAnimationFrame(movePills);
+loadLocal();drawMe();route();requestAnimationFrame(movePills);initAuth();
 document.fonts&&document.fonts.ready.then(movePills);
 (async()=>{
   if(!window.claude||!claude.use)return;
