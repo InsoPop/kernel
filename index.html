@@ -102,9 +102,10 @@ nav.tabs .pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius
       <a href="#collection" data-v="collection" id="tabCol">Ma collection</a>
       <a href="#tiers" data-v="tiers">Tier lists</a>
       <a href="#journal" data-v="journal">Journal</a>
-      <a href="#pass" data-v="pass">Pop Pass</a>
+      <a href="#propositions" data-v="propositions" id="tabProps">Propositions</a>
     </nav>
     <div style="display:flex;gap:8px;margin-left:auto" class="apponly">
+      <button class="iconbtn" id="surpriseBtn" aria-label="Surprise : un titre au hasard" title="Surprise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></button>
       <button class="iconbtn" id="searchBtn" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="iconbtn acc ed" id="addBtn" aria-label="Ajouter un titre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
       <a class="passchip" id="passChip" href="#pass" aria-label="Pop Pass"><span class="ring"><b id="pcL">0</b></span><span class="pct">Pop Pass</span></a>
@@ -799,6 +800,49 @@ body.logged.landing .apponly{display:flex!important}
 @media(max-width:380px){.uniSw button span{font-size:12px}}
 </style>
 
+<style>
+.memenu .mmh img,.memenu .mmh .ini{border-radius:50%!important;object-fit:cover}
+.memenu .mmh>img,.memenu .mmh>.ini,.memenu .mmh .fr{flex:none}
+@media(max-width:520px){.passchip{display:inline-flex!important;padding:4px!important}.passchip .pct{display:none}#surpriseBtn{display:none}}
+.ann{text-align:center;font-weight:600;font-size:14px;padding:9px 16px;background:color-mix(in srgb,var(--a) 22%,#111);border-bottom:1px solid var(--line)}
+.ann.promo{background:linear-gradient(90deg,color-mix(in srgb,var(--a) 40%,#111),color-mix(in srgb,var(--b) 40%,#111))}
+.ann.alert{background:#5a1212;color:#ffe1e1}
+.admstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.admstats .tile{display:grid;gap:2px}.admstats b{font:800 34px/1 Unbounded,sans-serif}.admstats span{color:var(--mut);font-size:13px}
+@media(max-width:700px){.admstats{grid-template-columns:1fr}}
+.admtabs{margin-bottom:14px;flex-wrap:wrap}
+.admgrid{display:grid;grid-template-columns:110px minmax(0,1fr) 100px 120px;gap:12px}
+@media(max-width:700px){.admgrid{grid-template-columns:1fr!important}}
+.set textarea.t{min-height:70px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.pv{min-width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:800 15px Unbounded,sans-serif;background:color-mix(in srgb,var(--a) 18%,#16161b);color:var(--a)}
+.cthumb{width:38px;height:56px;border-radius:8px;overflow:hidden;background:#1b1b21}.cthumb img{width:100%;height:100%;object-fit:cover}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.kchip2{border:1px solid var(--line);background:#16161b;color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13px "Instrument Sans",sans-serif;cursor:pointer;transition:.2s}
+.kchip2.on{background:linear-gradient(135deg,var(--a),var(--b));color:var(--on);border-color:transparent}
+.surp{display:grid;gap:16px}
+.set .seg,#prF .seg{justify-self:start}
+.sures{min-height:220px;display:grid;place-items:center}
+.dice{font-size:64px}.dice.roll{animation:roll .7s cubic-bezier(.3,1.4,.5,1) infinite}
+@keyframes roll{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+.supick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;width:100%;animation:tileIn .5s var(--spring) both}
+.supick b{display:block;font:800 22px/1.15 Unbounded,sans-serif;letter-spacing:-.03em;margin-bottom:6px}.supick .row{margin-top:14px}
+.surpbtn{margin:16px 0 10px;background:rgba(255,255,255,.08)}
+#libGrid [data-pick]{position:relative}
+body.selmode #libGrid [data-pick]{cursor:pointer}
+body.selmode #libGrid [data-pick]::after{content:"";position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);z-index:3}
+body.selmode #libGrid [data-pick].picked::after{content:"✓";display:grid;place-items:center;color:var(--on);font:800 14px/20px sans-serif;text-align:center;background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent}
+body.selmode #libGrid [data-pick].picked .poster{outline:3px solid var(--a);outline-offset:2px}
+.selbar{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:22px;z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 14px;border-radius:22px;background:#141418;border:1px solid var(--line);box-shadow:0 20px 60px -10px #000;max-width:calc(100vw - 24px);animation:tileIn .4s var(--spring) both}
+@media(max-width:820px){.selbar{bottom:86px}}
+.tlcard{position:relative}
+.tlthumb{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:-4px -4px 14px;border-radius:14px;overflow:hidden;height:92px}
+.tlthumb i{display:block;background-size:cover;background-position:center;background-color:#1b1b21}
+.tldel{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:20px;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s,transform .2s;z-index:2}
+.tlcard:hover .tldel,.tldel:focus-visible{opacity:1}.tldel:hover{background:#ff3d2e;transform:scale(1.08)}
+@media(hover:none){.tldel{opacity:1}}
+</style>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -946,7 +990,8 @@ function route(){
   if(!view.startsWith('tier-')){S.postMode=false;document.body.classList.remove('postmode')}
   $$('.memenu').forEach(m=>m.remove());
   $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===base));
-  render();movePills();
+  if(SEL.on&&view!=='collection'&&view!=='bibliotheque'){SEL.on=false;SEL.ids.clear();document.body.classList.remove('selmode')}
+  render();movePills();selBar();
   scrollTo({top:0,behavior:'instant'});
   if(view!=='bienvenue'&&!pass().got['day:'+today()])setTimeout(()=>award('day:'+today(),10,'Visite du jour'),1200);
 }
@@ -963,6 +1008,8 @@ function render(){
   else if(v==='journal')html=vJournal();
   else if(v==='profil')html=vProfile();
   else if(v==='pass')html=vPass();
+  else if(v==='admin')html=vAdmin();
+  else if(v==='propositions')html=vProposals();
   else if(v==='reglages')html=vSettings();
   else if(v==='cgu'||v==='confidentialite'||v==='mentions')html=vLegal(v);
   else if(v.startsWith('u-'))html=vPublic(v.slice(2));
@@ -983,6 +1030,7 @@ const DEMO=[['Interstellar',[9.5,9,8]],['Elden Ring',[9,10,6.5]],['Arcane · S1'
 /* ---------- Accueil d'un univers ---------- */
 function avatarHTML(size=40){const a=imgSrc(S.profile.avatar);const n=(S.profile.name||'?').trim();const ini=n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';return a?`<img src="${esc(a)}" alt="" style="width:${size}px;height:${size}px">`:`<span class="ini" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px">${esc(ini)}</span>`}
 function trending(u=S.uni){
+  const ov=S.cfg?.trend?.[u];if(ov&&ov.tpl&&TEMPLATES[ov.tpl])return {id:ov.tpl,n:0,real:false,why:ov.why||''};
   const wk=Date.now()-7*864e5,c={};
   Object.values(S.lists).forEach(l=>{const t=TEMPLATES[l.tpl];if(t&&t.uni===u&&Date.parse(l.created||l.updated||0)>=wk)c[l.tpl]=(c[l.tpl]||0)+1});
   const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0];
@@ -990,7 +1038,7 @@ function trending(u=S.uni){
 }
 function trendTile(i=2){
   const tr=trending(),t=TEMPLATES[tr.id],l=tplList(tr.id);
-  const why=tr.real?`Créée ${tr.n} fois sur Kernel ces 7 derniers jours.`:(S.uni==='cine'?'À la une cette semaine : Avengers : Doomsday arrive en salles le 16 décembre.':'À la une cette semaine : les Game Awards viennent de couronner Grand Theft Auto VI.');
+  const why=tr.why||(tr.real?`Créée ${tr.n} fois sur Kernel ces 7 derniers jours.`:(S.uni==='cine'?'À la une cette semaine : Avengers : Doomsday arrive en salles le 16 décembre.':'À la une cette semaine : les Game Awards viennent de couronner Grand Theft Auto VI.'));
   return `<section class="tile s12 trend" style="--i:${i}"><div class="trl"><span class="tbadge">${IC.fire}Tier list tendance</span><h2>${esc(t.name)}</h2><p>${esc(t.sub)} · ${tplCount(t)} entrées</p><p class="mut" style="font-size:14px">${esc(why)}</p>
     <div class="row">${l?`<a class="btn pri" href="#tier-${esc(l.id)}">Ouvrir ma liste</a>`:`<button class="btn pri ed" data-act="tpl" data-t="${tr.id}">Classer à mon tour</button>`}<a class="btn" href="#tiers">Tous les modèles</a></div></div>
     <div class="trm">${t.rows.slice(0,24).map((r,j)=>`<i style="background:linear-gradient(160deg,hsl(${tplHue(t,r,j)} 68% 46%),hsl(${(tplHue(t,r,j)+25)%360} 70% 13%));--n:${j}"></i>`).join('')}</div></section>`;
@@ -1011,18 +1059,18 @@ const TIPS=[['N','Appuie sur N pour ajouter un titre, où que tu sois.'],['/','A
 function histHTML(r){const b=Array(10).fill(0);r.forEach(v=>{b[Math.max(0,Math.round(v*2)-1)]++});const m=Math.max(1,...b);return `<div class="hist">${b.map((v,k)=>`<div style="--i:${k};height:${v/m*100}%;opacity:${.3+.7*(k/9)}" title="${(k+1)/2} étoiles : ${v}"></div>`).join('')}</div><div class="histl"><span>½</span><span>★★★★★</span></div>`}
 function miniTier(l){
   const L=layout(l);
-  return `<div class="tlcard" data-go="tier-${esc(l.id)}"><div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(l.title)}</b><span class="modechip">${modeName(l.mode)}</span></div>
+  return `<div class="tlcard" data-go="tier-${esc(l.id)}">${tlThumb(l)}<button class="tldel ed" data-deltl="${esc(l.id)}" aria-label="Supprimer cette tier list" title="Supprimer">×</button><div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(l.title)}</b><span class="modechip">${modeName(l.mode)}</span></div>
   <div class="mini">${l.tiers.slice(0,6).map((t,k)=>`<div class="mr"><div class="ml" style="background:${esc(t.color)}">${esc((t.label||'').slice(0,2))}</div><div class="mi">${L.T[k].slice(0,16).map(key=>{const e=ent(key),s=imgSrc(e.it.cover);return `<span title="${esc(e.title)}" style="${s?`background-image:url('${esc(s)}')`:`background:${grad(e.it)}`}"></span>`}).join('')}</div></div>`).join('')}</div>
   <p class="mut" style="font-size:13px;margin:10px 0 0">${L.pool.length?L.pool.length+' à classer':'Tout est classé'} · ${(l.members||[]).length} entrées</p></div>`;
 }
-const modeName=m=>({manual:'Manuel',auto:'Auto · 3 notes',stars:'Auto · étoiles'})[m]||'Manuel';
+const modeName=m=>({manual:'Manuel',auto:'Auto · critères',stars:'Auto · étoiles'})[m]||'Manuel';
 
 /* ---------- Collection et modèles ---------- */
 const F={type:'all',status:'all',sort:'recent',q:''};
 function vCollection(){
   const G=S.uni==='game';
   return `<div class="ph-head"><div><h1>${G?'Mes jeux':'Films et séries'}</h1><p class="mut" style="margin:10px 0 0;max-width:62ch">${G?'Tous les jeux que tu as ajoutés à Kernel : finis, en cours, dans ton backlog ou abandonnés.':'Tous les films et séries que tu as ajoutés à Kernel : vus, en cours, à voir ou abandonnés.'} Clique sur un titre pour ouvrir sa fiche et le noter. · ${items().length} titre${items().length>1?'s':''}</p></div>
-   <div class="row ed">${STANDALONE?`<button class="btn" data-act="autopost">${IC.sparkle}Trouver les affiches</button>`:''}<button class="btn" data-act="posters">${IC.img}Ajouter des affiches</button><button class="btn" data-act="import">${IC.dl}Importer</button><button class="btn pri" data-act="add">${IC.plus}Ajouter</button></div></div>
+   <div class="row ed">${STANDALONE?`<button class="btn" data-act="autopost">${IC.sparkle}Trouver les affiches</button>`:''}<button class="btn" data-act="posters">${IC.img}Ajouter des affiches</button><button class="btn" data-act="import">${IC.dl}Importer</button><button class="btn ${SEL.on?'on':''}" data-act="selmode">${SEL.on?'Annuler la sélection':'Sélectionner'}</button><button class="btn pri" data-act="add">${IC.plus}Ajouter</button></div></div>
   <div class="filters">
    ${G?'':`<div class="seg" data-f="type">${[['all','Tout'],['film','Films'],['serie','Séries']].map(([k,l])=>`<button data-v="${k}" class="${F.type===k?'on y':''}">${l}</button>`).join('')}</div>`}
    <div class="seg" data-f="status">${[['all','Tous'],['done',G?'Finis':'Vus'],['prog','En cours'],['want',G?'Backlog':'À voir'],['none',G?'Pas joués':'Pas vus'],['drop','Abandonnés']].map(([k,l])=>`<button data-v="${k}" class="${F.status===k?'on':''}">${l}</button>`).join('')}</div>
@@ -1043,7 +1091,7 @@ function libGrid(){
   if(F.q){const q=F.q.toLowerCase();a=a.filter(i=>(i.title+' '+(i.creator||'')+' '+(i.genres||[]).join(' ')+' '+(i.label||'')).toLowerCase().includes(q))}
   const s={recent:byRecent,rating:(x,y)=>(iRating(y)||0)-(iRating(x)||0),score:(x,y)=>(iscore(y)??-1)-(iscore(x)??-1),title:(x,y)=>x.title.localeCompare(y.title,'fr'),year:(x,y)=>(+y.year||0)-(+x.year||0),hours:(x,y)=>(+y.hours||0)-(+x.hours||0),release:(x,y)=>(x.date||x.year||'9').localeCompare(y.date||y.year||'9')}[F.sort]||byRecent;
   a.sort(s);
-  return a.length?a.map((i,k)=>`<div style="animation:tileIn .55s var(--spring) both;animation-delay:${Math.min(k,24)*25}ms">${posterHTML(i)}<div class="cap">${esc(i.title)}</div><div class="mut" style="font-size:12px">${esc(i.label||TYPES[i.type].s)}${i.year?' · '+esc(i.year):''}${i.hours?' · '+esc(i.hours)+' h':''}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">Aucun titre ici.</div>`;
+  return a.length?a.map((i,k)=>`<div data-pick="${esc(i.id)}" class="${SEL.ids.has(i.id)?'picked':''}" style="animation:tileIn .55s var(--spring) both;animation-delay:${Math.min(k,24)*25}ms">${posterHTML(i)}<div class="cap">${esc(i.title)}</div><div class="mut" style="font-size:12px">${esc(i.label||TYPES[i.type].s)}${i.year?' · '+esc(i.year):''}${i.hours?' · '+esc(i.hours)+' h':''}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">Aucun titre ici.</div>`;
 }
 
 /* ---------- Tier lists : logique ---------- */
@@ -1088,7 +1136,7 @@ function vTier(id){
   <div class="tlmain">
   <div class="tlhead"><div style="flex:1 1 260px;min-width:0"><a href="#tiers" class="mut" style="text-decoration:none;font-size:13px">← Tier lists</a>
     <h1 id="tlTitle" ${S.edit?'contenteditable="true"':''} spellcheck="false">${esc(l.title)}</h1></div>
-    <div class="row"><div class="seg ed" id="modeSeg">${[['manual','Manuel'],['auto','Auto · 3 notes'],['stars','Auto · étoiles']].map(([k,t])=>`<button data-m="${k}" class="${l.mode===k?'on y':''}">${t}</button>`).join('')}</div><button class="btn" data-act="export">${IC.img}Exporter</button></div>
+    <div class="row"><div class="seg ed" id="modeSeg">${[['manual','Manuel'],['auto','Auto · critères'],['stars','Auto · étoiles']].map(([k,t])=>`<button data-m="${k}" class="${l.mode===k?'on y':''}">${t}</button>`).join('')}</div><button class="btn" data-act="export">${IC.img}Exporter</button></div>
   </div>
   ${l.mode==='auto'?`<div class="weights">${notesFor(l.types.includes('jeu')?'jeu':'film').map(([k,n],_,A)=>{const tot=A.reduce((x,[kk])=>x+(l.w[kk]??1),0)||1;return `<div class="tile"><div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:13px">${n}</span><span class="wv" data-wv="${k}">${Math.round((l.w[k]??1)/tot*100)} %</span></div><input type="range" min="0" max="5" step="0.5" value="${l.w[k]??1}" data-w="${k}" ${S.edit?'':'disabled'} aria-label="Poids ${n}"></div>`}).join('')}</div>`:''}
   <div class="toolbar ed">
@@ -1434,7 +1482,7 @@ function newTierDialog(preIds){
   const s=openSheet(head('Nouvelle tier list')+`<form class="sbody" style="display:grid;gap:16px" id="ntF">
     <label class="f">Nom<input class="t" name="title" autofocus placeholder="${G?'Soulslike, Jeux de 2025, Nintendo…':'Mes films 2026, Pixar, Séries HBO…'}" required></label>
     <div style="display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:600">Mode
-      <div class="seg" id="ntMode"><button type="button" data-v="manual" class="on y">Manuel</button><button type="button" data-v="auto">Auto · 3 notes</button><button type="button" data-v="stars">Auto · étoiles</button></div>
+      <div class="seg" id="ntMode"><button type="button" data-v="manual" class="on y">Manuel</button><button type="button" data-v="auto">Auto · critères</button><button type="button" data-v="stars">Auto · étoiles</button></div>
       <span id="ntModeD" style="font-weight:500">Tu glisses chaque titre où tu veux.</span></div>
     <div style="display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:600">Rangs
       <div class="seg" id="ntTpl">${Object.entries(TPL).map(([k,v],n)=>`<button type="button" data-v="${k}" class="${n?'':'on'}">${esc(v.n)}</button>`).join('')}</div></div>
@@ -1854,6 +1902,7 @@ async function posterMap(titles,size=500,lang='en'){
 }
 async function catalogSearch(q,types){
   q=q.trim();if(q.length<2)return [];const key=q.toLowerCase()+'|'+types.join();if(catCache.has(key))return catCache.get(key);
+  const kp=sb?sb.from('kernel_catalog').select('*').in('kind',types).ilike('title','%'+q.replace(/[%_]/g,'')+'%').limit(8):null;
   const take=(arr,lang)=>(arr||[]).map(s=>({qid:s.id,title:s.label||q,desc:s.description||'',kind:kindOf(s.description)})).filter(h=>h.kind&&types.includes(h.kind));
   const [fr,en]=await Promise.all([WD({action:'wbsearchentities',search:q,language:'fr',uselang:'fr',type:'item',limit:40}),WD({action:'wbsearchentities',search:q,language:'en',uselang:'fr',type:'item',limit:25}).catch(()=>({}))]);
   let hits=take(fr.search);take(en.search).forEach(h=>{if(!hits.some(x=>x.qid===h.qid))hits.push(h)});
@@ -1868,6 +1917,7 @@ async function catalogSearch(q,types){
     await postersFor(hits);
     hits.sort((a,b)=>(!!b.poster-!!a.poster)||((b.links||0)-(a.links||0)));
   }
+  try{const kr=kp?(await kp).data||[]:[];hits=kr.map(c=>({qid:'k:'+c.id,title:c.title,year:c.year||'',kind:c.kind,poster:c.poster||null,seasons:c.seasons||null,links:999})).concat(hits.filter(h=>!kr.some(c=>c.kind===h.kind&&c.norm===kNorm(h.title))))}catch(_){}
   hits.forEach(h=>S.catReg[h.qid]=h);catCache.set(key,hits);return hits;
 }
 async function discover(kind){
@@ -1998,7 +2048,7 @@ function weekly(){const w=weekIdx(),ws=weekStart().getTime(),P=pass();return [0,
 function checkChallenges(){weekly().forEach(c=>{if(!c.done&&c.c>=c.goal)award('ch:'+weekIdx()+':'+c.k,c.pts,'Défi réussi')})}
 function award(key,pts,label){
   if(!S.edit||S.viewing)return 0;const P=pass();if(P.got[key])return 0;
-  P.got[key]=Date.now();const before=lvl(P.xp);P.xp+=pts;P.ev.push([Date.now(),key.split(':')[0]]);if(P.ev.length>800)P.ev.splice(0,P.ev.length-800);
+  pts=Math.round(pts*(+S.cfg?.season?.mult||1));P.got[key]=Date.now();const before=lvl(P.xp);P.xp+=pts;P.ev.push([Date.now(),key.split(':')[0]]);if(P.ev.length>800)P.ev.splice(0,P.ev.length-800);
   save('meta','profile');xpToast(pts,label);drawPass();
   const after=lvl(P.xp);if(after>before)setTimeout(()=>levelUp(after),900);
   if(!key.startsWith('ch:'))setTimeout(checkChallenges,50);
@@ -2052,6 +2102,7 @@ function loadSB(){if(!sbReady())return Promise.resolve(null);if(window.supabase)
 async function initAuth(){
   if(!sbReady())return;
   try{const lib=await loadSB();sb=lib.createClient(SB.url,SB.key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+    loadConfig();
     const {data}=await sb.auth.getSession();await onUser(data.session?.user||null,true);
     sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED')onUser(ses?.user||null);if(ev==='PASSWORD_RECOVERY')newPassDialog()});
     const qs=new URLSearchParams(location.search+'&'+location.hash.replace(/^#/,''));const er=qs.get('error_description')||qs.get('error');
@@ -2061,6 +2112,7 @@ async function initAuth(){
 }
 async function onUser(u,first){
   const was=S.user?.id;S.user=u;document.body.classList.toggle('logged',!!u);
+  await checkAdmin();
   if(u&&was!==u.id){await cloudLoad();award('account',50,'Compte créé');
     if(!first||location.hash==='#bienvenue'||!location.hash){if(view==='bienvenue'){location.hash='#accueil'}}
     toast('Connecté'+(u.email?' · '+u.email:''))}
@@ -2206,7 +2258,7 @@ function vHome(){
   return `<section class="uhero"><div class="wall" id="hWall"></div>
     <p class="mut" style="margin:0 0 8px;font-weight:700">${esc(name?'Salut '+name:(G?'Côté Gaming':'Côté Cinéma'))}</p><h1>${greet}</h1>
     <p>${G?'Cherche n’importe quel jeu, note-le, range-le.':'Cherche n’importe quel film ou série, note-le, range-le.'}</p>
-    <form class="bigsearch" id="hS">${IC.search}<input id="hQ" placeholder="${G?'Rechercher un jeu…':'Rechercher un film, une série…'}" autocomplete="off" aria-label="Rechercher dans le catalogue"><button class="btn pri" style="min-height:40px">Chercher</button></form>
+    ${S.cfg.features.surprise?`<button class="btn surpbtn" data-act="surprise">🎲 Surprends-moi</button>`:''}<form class="bigsearch" id="hS">${IC.search}<input id="hQ" placeholder="${G?'Rechercher un jeu…':'Rechercher un film, une série…'}" autocomplete="off" aria-label="Rechercher dans le catalogue"><button class="btn pri" style="min-height:40px">Chercher</button></form>
   </section>
   <div class="bento">
     <section class="tile s4 passcard" style="--i:0">${passCard()}</section>
@@ -2262,6 +2314,7 @@ function meMenu(){
   <a href="#profil" role="menuitem">Mon profil</a>
   <button data-act="editprofile" role="menuitem">Modifier le profil</button>
   <a href="#reglages" role="menuitem">Réglages</a>
+  ${S.isAdmin?`<a href="#admin" role="menuitem">Administration</a>`:''}
   ${S.user?`<button data-act="logout" role="menuitem">Se déconnecter</button>`:`<button data-act="login" role="menuitem">Se connecter</button>`}`;
   document.body.append(m);
   const close=e=>{if(!m.contains(e.target)&&!e.target.closest('#meBtn')){m.remove();removeEventListener('pointerdown',close,true)}};
@@ -2309,9 +2362,248 @@ function vLegal(k){
 }
 function footHTML(){return `<footer class="appfoot"><span><i class="lg" style="width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:6px"></i>Kernel</span><nav><a href="#cgu">Conditions d’utilisation</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a><a href="#bienvenue">Présentation</a></nav><span class="mut">Données : Wikidata · Wikipédia · Steam · TMDB</span></footer>`}
 
+/* ---------- Réglages du site (modifiables dans l'espace admin) ---------- */
+const CFG0={announce:{on:false,text:'',tone:'info'},maintenance:{on:false,text:''},season:{name:'',end:'',mult:1},trend:{cine:{tpl:'',why:''},game:{tpl:'',why:''}},features:{proposals:true,surprise:true}};
+S.cfg=JSON.parse(JSON.stringify(CFG0));S.isAdmin=false;
+const SEASON0={n:SEASON.n,end:SEASON.end};
+function mergeCfg(d){const c=JSON.parse(JSON.stringify(CFG0));for(const k in d||{}){if(c[k]&&typeof c[k]==='object'&&!Array.isArray(c[k]))Object.assign(c[k],d[k]);else c[k]=d[k]}
+  if(d?.trend){c.trend.cine=Object.assign({tpl:'',why:''},d.trend.cine);c.trend.game=Object.assign({tpl:'',why:''},d.trend.game)}return c}
+async function loadConfig(){if(!sb)return;try{const {data}=await sb.from('kernel_config').select('data').eq('id',1).maybeSingle();S.cfg=mergeCfg(data?.data);applyCfg();if(view!=='bienvenue'||S.cfg.announce.on)render()}catch(_){}}
+async function checkAdmin(){S.isAdmin=false;if(!sb||!S.user)return;try{const {data}=await sb.from('kernel_admins').select('user_id').eq('user_id',S.user.id).maybeSingle();S.isAdmin=!!data}catch(_){}}
+function applyCfg(){const c=S.cfg;SEASON.n=c.season.name||SEASON0.n;SEASON.end=c.season.end||SEASON0.end;
+  let b=$('#annBar');const msg=c.maintenance.on?(c.maintenance.text||'Maintenance en cours : certaines fonctions peuvent être indisponibles.'):(c.announce.on&&c.announce.text?c.announce.text:'');
+  if(!msg){b&&b.remove();}else{if(!b){b=document.createElement('div');b.id='annBar';$('header.top').after(b)}b.className='ann '+(c.maintenance.on?'alert':c.announce.tone||'info');b.textContent=msg}
+  $('#tabProps')&&($('#tabProps').hidden=!c.features.proposals);$('#surpriseBtn')&&($('#surpriseBtn').hidden=!c.features.surprise);requestAnimationFrame(movePills)}
+const kNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,'');
+
+/* ---------- Espace admin ---------- */
+const AD={tab:'site',props:null,cat:null,members:null,stats:null,edit:null};
+function vAdmin(){
+  if(!S.user)return `<div class="tile empty">Connecte-toi pour accéder à cette page. <button class="btn pri" data-act="login">Se connecter</button></div>`;
+  if(!S.isAdmin)return `<div class="tile empty">Cette page est réservée à l’administrateur de Kernel.</div>`;
+  afterFns.push(adminLoad);
+  const T=[['site','Réglages du site'],['props','Propositions'],['cat','Catalogue Kernel'],['members','Membres']];
+  return `<div class="ph-head"><div><h1>Administration</h1><p class="mut" style="margin:10px 0 0">Visible uniquement par toi. Chaque modification s’applique tout de suite à tout le site.</p></div></div>
+  <div class="admstats" id="admStats">${['Membres','Propositions ouvertes','Titres ajoutés par Kernel'].map(t=>`<div class="tile"><b class="grad">…</b><span>${t}</span></div>`).join('')}</div>
+  <div class="seg admtabs" id="admTabs">${T.map(([k,l])=>`<button data-at="${k}" class="${AD.tab===k?'on y':''}">${l}</button>`).join('')}</div>
+  <div id="admBody">${adminBody()}</div>`;
+}
+function adminBody(){
+  if(AD.tab==='site'){const c=S.cfg;const tp=u=>Object.entries(TEMPLATES).filter(([,t])=>t.uni===u).map(([id,t])=>`<option value="${id}" ${c.trend[u].tpl===id?'selected':''}>${esc(t.name)}</option>`).join('');
+    return `<form id="admSite" class="bento">
+    <section class="tile s6 set"><h3>Annonce en haut du site</h3><div class="row" style="justify-content:space-between"><span>Afficher l’annonce</span><button type="button" class="switch ${c.announce.on?'on':''}" data-sw="announce.on"></button></div>
+      <textarea class="t" name="announce.text" maxlength="220" placeholder="Ex. : Nouvelle saison du Pop Pass ! Grains doublés ce week-end.">${esc(c.announce.text)}</textarea>
+      <div class="seg" data-segf="announce.tone">${[['info','Info'],['promo','Promo'],['alert','Alerte']].map(([k,l])=>`<button type="button" data-v="${k}" class="${c.announce.tone===k?'on y':''}">${l}</button>`).join('')}</div></section>
+    <section class="tile s6 set"><h3>Maintenance</h3><div class="row" style="justify-content:space-between"><span>Mode maintenance (bandeau rouge)</span><button type="button" class="switch ${c.maintenance.on?'on':''}" data-sw="maintenance.on"></button></div>
+      <textarea class="t" name="maintenance.text" maxlength="220" placeholder="Message affiché pendant la maintenance">${esc(c.maintenance.text)}</textarea></section>
+    <section class="tile s6 set"><h3>Pop Pass</h3><label class="f">Nom de la saison<input class="t" name="season.name" value="${esc(c.season.name)}" placeholder="${esc(SEASON0.n)}"></label>
+      <label class="f">Fin de saison<input class="t" type="date" name="season.end" value="${esc(c.season.end||SEASON0.end)}"></label>
+      <label class="f">Multiplicateur de grains (événement)<select class="t" name="season.mult">${[1,1.5,2,3].map(m=>`<option value="${m}" ${+c.season.mult===m?'selected':''}>× ${String(m).replace('.',',')}</option>`).join('')}</select></label></section>
+    <section class="tile s6 set"><h3>Fonctionnalités</h3>
+      <div class="row" style="justify-content:space-between"><span>Onglet Propositions</span><button type="button" class="switch ${c.features.proposals?'on':''}" data-sw="features.proposals"></button></div>
+      <div class="row" style="justify-content:space-between"><span>Bouton Surprise</span><button type="button" class="switch ${c.features.surprise?'on':''}" data-sw="features.surprise"></button></div></section>
+    ${['cine','game'].map(u=>`<section class="tile s6 set"><h3>Tier list tendance · ${UNI[u].n}</h3><label class="f">Modèle mis en avant<select class="t" name="trend.${u}.tpl"><option value="">Automatique (la plus créée cette semaine)</option>${tp(u)}</select></label>
+      <label class="f">Phrase « À la une »<input class="t" name="trend.${u}.why" maxlength="160" value="${esc(c.trend[u].why)}" placeholder="Ex. : Avengers : Doomsday sort le 16 décembre."></label></section>`).join('')}
+    <div class="s12 row" style="justify-content:flex-end"><button class="btn ghost" type="button" data-adm="reset">Rétablir les réglages par défaut</button><button class="btn pri">Enregistrer les réglages</button></div></form>`}
+  if(AD.tab==='props'){const L=AD.props;if(!L)return '<div class="loadline"><span class="spin"></span>Chargement…</div>';
+    const open=L.filter(p=>p.status==='open'),done=L.filter(p=>p.status!=='open');
+    const row=p=>`<div class="prow"><span class="pv">${p.votes}</span><div><b>${esc(p.title)}</b>${p.year?` <span class="mut">${esc(p.year)}</span>`:''}<div class="mut" style="font-size:13px">${esc(TYPES[p.kind].s)} · ${new Date(p.created_at).toLocaleDateString('fr-FR')}${p.note?' · '+esc(p.note):''}</div></div>
+      <div class="row">${p.status==='open'?`<button class="btn pri" data-adm="accept" data-id="${p.id}">Ajouter au catalogue</button><button class="btn" data-adm="reject" data-id="${p.id}">Refuser</button>`:`<span class="modechip">${p.status==='accepted'?'Ajouté':'Refusé'}</span>`}<button class="btn ghost" data-adm="pdel" data-id="${p.id}">Supprimer</button></div></div>`;
+    return `<section class="tile"><h3>À traiter · ${open.length}</h3>${open.map(row).join('')||'<p class="mut">Aucune proposition en attente.</p>'}</section>${done.length?`<section class="tile" style="margin-top:14px"><h3>Déjà traitées</h3>${done.map(row).join('')}</section>`:''}`}
+  if(AD.tab==='cat'){const L=AD.cat;const e=AD.edit||{};
+    return `<form id="admCat" class="tile set" style="margin-bottom:14px"><h3>${e.fromProp?'Ajouter la proposition au catalogue':'Ajouter un titre au catalogue Kernel'}</h3>
+      <p class="mut" style="margin:0;font-size:14px">Ces titres s’ajoutent à la recherche de tout le monde, en plus de Wikidata. Utile pour ce qui manque ailleurs.</p>
+      <div class="admgrid"><label class="f">Type<select class="t" name="kind">${['film','serie','jeu'].map(k=>`<option value="${k}" ${e.kind===k?'selected':''}>${TYPES[k].s}</option>`).join('')}</select></label>
+      <label class="f">Titre<input class="t" name="title" required maxlength="160" value="${esc(e.title||'')}"></label>
+      <label class="f">Année<input class="t" name="year" maxlength="4" inputmode="numeric" value="${esc(e.year||'')}"></label>
+      <label class="f">Saisons (séries)<input class="t" name="seasons" type="number" min="1" max="60" value="${esc(e.seasons||'')}"></label></div>
+      <label class="f">Adresse de l’affiche (image verticale, https)<input class="t" name="poster" type="url" placeholder="https://…" value="${esc(e.poster||'')}"></label>
+      <div class="row" style="justify-content:flex-end">${e.title?'<button type="button" class="btn ghost" data-adm="canceledit">Annuler</button>':''}<button class="btn pri">Ajouter au catalogue</button></div></form>
+    <section class="tile"><h3>Catalogue Kernel · ${L?L.length:'…'}</h3>${!L?'<div class="loadline"><span class="spin"></span>Chargement…</div>':L.length?`<div class="catlist">${L.map(c=>`<div class="prow"><div class="cthumb">${c.poster?`<img src="${esc(c.poster)}" alt="" referrerpolicy="no-referrer">`:''}</div><div><b>${esc(c.title)}</b><div class="mut" style="font-size:13px">${esc(TYPES[c.kind].s)}${c.year?' · '+esc(c.year):''}</div></div><button class="btn ghost" data-adm="cdel" data-id="${c.id}">Retirer</button></div>`).join('')}</div>`:'<p class="mut">Aucun titre ajouté pour l’instant.</p>'}</section>`}
+  const L=AD.members;if(!L)return '<div class="loadline"><span class="spin"></span>Chargement…</div>';
+  return `<section class="tile"><h3>Membres · ${L.length}</h3>${L.map(m=>`<div class="prow"><span class="pv">${m.lvl}</span><div><b>${esc(m.name||'Sans nom')}</b>${m.handle?` <span class="mut">@${esc(m.handle)}</span>`:''}<div class="mut" style="font-size:13px">${m.items} titres · dernière activité le ${new Date(m.updated_at).toLocaleDateString('fr-FR')} · profil ${m.public?'public':'privé'}</div></div>${m.handle&&m.public?`<a class="btn ghost" href="#u-${esc(m.handle)}">Voir</a>`:''}</div>`).join('')||'<p class="mut">Aucun membre.</p>'}</section>`;
+}
+async function adminLoad(){
+  if(!sb||!S.isAdmin)return;
+  const cnt=async(t,f)=>{let q=sb.from(t).select('*',{count:'exact',head:true});if(f)q=f(q);const {count}=await q;return count??0};
+  Promise.all([cnt('kernel_profiles'),cnt('kernel_proposals',q=>q.eq('status','open')),cnt('kernel_catalog')]).then(n=>{const b=$('#admStats');if(b)$$('b',b).forEach((x,k)=>x.textContent=n[k])}).catch(()=>{});
+  if(AD.tab==='props'&&!AD.props){const {data}=await sb.from('kernel_proposals').select('*').order('status').order('votes',{ascending:false}).order('created_at').limit(500);AD.props=data||[];redrawAdm()}
+  if(AD.tab==='cat'&&!AD.cat){const {data}=await sb.from('kernel_catalog').select('*').order('created_at',{ascending:false}).limit(1000);AD.cat=data||[];redrawAdm()}
+  if(AD.tab==='members'&&!AD.members){const {data}=await sb.from('kernel_profiles').select('id,handle,public,updated_at,data').order('updated_at',{ascending:false}).limit(300);
+    AD.members=(data||[]).map(r=>({handle:r.handle,public:r.public,updated_at:r.updated_at,name:r.data?.profile?.name,items:Object.keys(r.data?.items||{}).length,lvl:lvl(r.data?.profile?.pass?.xp||0)}));redrawAdm()}
+}
+function redrawAdm(){const b=$('#admBody');if(b)b.innerHTML=adminBody()}
+app.addEventListener('click',async e=>{
+  if(view!=='admin'||!S.isAdmin)return;
+  const t=e.target.closest('[data-at]');if(t){AD.tab=t.dataset.at;$$('#admTabs button').forEach(x=>{x.classList.toggle('on',x===t);x.classList.toggle('y',x===t)});redrawAdm();adminLoad();return}
+  const sw=e.target.closest('#admSite [data-sw]');if(sw){sw.classList.toggle('on');return}
+  const sg=e.target.closest('#admSite [data-segf] button');if(sg){$$('button',sg.parentNode).forEach(x=>{x.classList.toggle('on',x===sg);x.classList.toggle('y',x===sg)});return}
+  const a=e.target.closest('[data-adm]');if(!a)return;const id=a.dataset.id,act=a.dataset.adm;
+  if(act==='reset'){confirmBox('Rétablir les réglages ?','L’annonce, la maintenance, le Pop Pass, les tendances et les fonctionnalités reviennent à leur état par défaut.','Rétablir',async()=>{await saveCfg(JSON.parse(JSON.stringify(CFG0)));redrawAdm()});return}
+  if(act==='reject'){const {error}=await sb.from('kernel_proposals').update({status:'rejected'}).eq('id',id);if(error)return toast('Refus impossible');AD.props.find(p=>p.id===id).status='rejected';redrawAdm();adminLoad();return}
+  if(act==='accept'){const p=AD.props.find(x=>x.id===id);AD.edit={fromProp:id,kind:p.kind,title:p.title,year:p.year||''};AD.tab='cat';$$('#admTabs button').forEach(x=>{x.classList.toggle('on',x.dataset.at==='cat');x.classList.toggle('y',x.dataset.at==='cat')});redrawAdm();adminLoad();
+    try{const h=(await catalogSearch(p.title,[p.kind])).find(h=>h.poster);if(h&&AD.edit&&AD.edit.fromProp===id&&!AD.edit.poster){AD.edit.poster=h.poster;const f=$('#admCat');if(f&&!f.poster.value)f.poster.value=h.poster}}catch(_){}return}
+  if(act==='pdel'){confirmBox('Supprimer la proposition ?','Elle disparaît de la liste publique, avec ses votes.','Supprimer',async()=>{const {error}=await sb.from('kernel_proposals').delete().eq('id',id);if(error)return toast('Suppression impossible');AD.props=AD.props.filter(p=>p.id!==id);redrawAdm();adminLoad()});return}
+  if(act==='cdel'){confirmBox('Retirer du catalogue ?','Le titre ne sortira plus dans la recherche. Les collections qui l’ont déjà le gardent.','Retirer',async()=>{const {error}=await sb.from('kernel_catalog').delete().eq('id',id);if(error)return toast('Retrait impossible');AD.cat=AD.cat.filter(c=>c.id!==id);catCache.clear();redrawAdm();adminLoad()});return}
+  if(act==='canceledit'){AD.edit=null;redrawAdm()}
+});
+app.addEventListener('submit',async e=>{
+  if(view!=='admin'||!S.isAdmin)return;
+  if(e.target.id==='admSite'){e.preventDefault();const f=e.target,c=JSON.parse(JSON.stringify(S.cfg));
+    const set=(path,v)=>{const ks=path.split('.');let o=c;ks.slice(0,-1).forEach(k=>o=o[k]=o[k]||{});o[ks[ks.length-1]]=v};
+    $$('[name]',f).forEach(i=>set(i.name,i.name==='season.mult'?+i.value:i.value.trim()));
+    $$('[data-sw]',f).forEach(s=>set(s.dataset.sw,s.classList.contains('on')));
+    $$('[data-segf]',f).forEach(s=>set(s.dataset.segf,$('button.on',s)?.dataset.v||'info'));
+    if(c.season.end===SEASON0.end)c.season.end='';
+    await saveCfg(c);return}
+  if(e.target.id==='admCat'){e.preventDefault();const f=e.target;const row={kind:f.kind.value,title:f.title.value.trim().replace(/\s+/g,' '),year:f.year.value.trim()||null,poster:f.poster.value.trim()||null,seasons:f.seasons.value?+f.seasons.value:null};
+    if(row.poster&&!/^https:\/\//.test(row.poster))return toast('L’affiche doit être une adresse https');
+    row.norm=kNorm(row.title);if(!row.norm)return toast('Titre invalide');
+    const {data,error}=await sb.from('kernel_catalog').insert(row).select().single();
+    if(error)return toast(/duplicate|unique/i.test(error.message)?'Ce titre est déjà dans le catalogue Kernel':'Ajout impossible');
+    if(AD.edit?.fromProp){await sb.from('kernel_proposals').update({status:'accepted'}).eq('id',AD.edit.fromProp);const p=AD.props?.find(x=>x.id===AD.edit.fromProp);if(p)p.status='accepted'}
+    AD.edit=null;AD.cat=[data,...(AD.cat||[])];catCache.clear();toast('« '+row.title+' » ajouté au catalogue');redrawAdm();adminLoad()}
+});
+async function saveCfg(c){const {error}=await sb.from('kernel_config').upsert({id:1,data:c,updated_at:new Date().toISOString()});if(error){toast('Enregistrement refusé');return}S.cfg=mergeCfg(c);applyCfg();toast('Réglages du site enregistrés')}
+
+/* ---------- Propositions ---------- */
+const PR={list:null,kind:null,busy:false};
+function vProposals(){
+  if(!S.cfg.features.proposals)return `<div class="tile empty">Les propositions sont fermées pour le moment.</div>`;
+  const G=S.uni==='game';PR.kind=PR.kind&&UNI[S.uni].types.includes(PR.kind)?PR.kind:(G?'jeu':'film');
+  afterFns.push(propsLoad);
+  return `<div class="ph-head"><div><h1>Propositions</h1><p class="mut" style="margin:10px 0 0;max-width:64ch">Un ${G?'jeu':'film ou une série'} introuvable dans Kernel ? Propose-le. Si quelqu’un l’a déjà demandé, ta voix le fait monter dans la liste. Les plus demandés sont ajoutés en premier.</p></div></div>
+  <form class="tile set" id="prF" style="margin-bottom:16px"><h3>Proposer un titre</h3>
+    ${G?'':`<div class="seg" id="prKind">${['film','serie'].map(k=>`<button type="button" data-v="${k}" class="${PR.kind===k?'on y':''}">${TYPES[k].s}</button>`).join('')}</div>`}
+    <div class="admgrid" style="grid-template-columns:minmax(0,1fr) 110px"><label class="f">Titre<input class="t" name="title" required maxlength="160" placeholder="${G?'Le nom exact du jeu':'Le titre exact'}"></label><label class="f">Année<input class="t" name="year" maxlength="4" inputmode="numeric"></label></div>
+    <label class="f">Précision (facultatif)<input class="t" name="note" maxlength="300" placeholder="${G?'Studio, plateforme…':'Réalisation, pays, plateforme…'}"></label>
+    <div class="authmsg" id="prMsg" hidden></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" id="prGo">Envoyer la proposition</button></div></form>
+  <section class="tile"><h3>Les plus demandés</h3><div id="prList"><div class="loadline"><span class="spin"></span>Chargement…</div></div></section>`;
+}
+async function propsLoad(){
+  if(!sb){$('#prList')&&($('#prList').innerHTML='<p class="mut">Indisponible pour le moment.</p>');return}
+  const {data}=await sb.from('kernel_proposals').select('id,kind,title,year,votes,status,voters,created_at').in('kind',UNI[S.uni].types).neq('status','rejected').order('votes',{ascending:false}).order('created_at').limit(200);
+  PR.list=data||[];const el=$('#prList');if(!el)return;
+  el.innerHTML=PR.list.length?PR.list.map((p,k)=>{const mine=S.user&&(p.voters||[]).includes(S.user.id);return `<div class="prow"><span class="pv">${k+1}</span><div><b>${esc(p.title)}</b>${p.year?` <span class="mut">${esc(p.year)}</span>`:''}<div class="mut" style="font-size:13px">${esc(TYPES[p.kind].s)} · ${p.votes} demande${p.votes>1?'s':''}</div></div>${p.status==='accepted'?'<span class="modechip">Ajouté</span>':mine?'<span class="modechip">Tu l’as demandé</span>':`<button class="btn" data-vote="${p.id}">+1 Moi aussi</button>`}</div>`}).join(''):'<p class="mut">Aucune proposition pour l’instant. Sois le premier !</p>';
+}
+async function propose(kind,title,year,note){
+  if(!S.user){authDialog('login');return {status:'login'}}
+  const n=kNorm(title);
+  try{const hits=await catalogSearch(title,[kind]);const ex=hits.find(h=>kNorm(h.title)===n&&(!year||!h.year||String(h.year)===String(year)));if(ex)return {status:'catalog',hit:ex}}catch(_){}
+  const {data,error}=await sb.rpc('kernel_propose',{p_kind:kind,p_title:title,p_year:year||null,p_note:note||null});
+  if(error)return {status:'error'};return data;
+}
+app.addEventListener('click',async e=>{
+  if(view!=='propositions')return;
+  const k=e.target.closest('#prKind button');if(k){PR.kind=k.dataset.v;$$('#prKind button').forEach(x=>{x.classList.toggle('on',x===k);x.classList.toggle('y',x===k)});return}
+  const v=e.target.closest('[data-vote]');if(v){if(!S.user)return authDialog('login');const p=PR.list.find(x=>x.id===v.dataset.vote);v.disabled=true;const r=await propose(p.kind,p.title,p.year);if(r?.status==='voted'){toast('Merci ! « '+p.title+' » monte dans la liste');award('prop:'+p.id,5,'Proposition')}propsLoad()}
+  const add=e.target.closest('[data-praddh]');if(add){const h=S.catReg[add.dataset.praddh];if(h){const it=addFromCatalog(h,'want');toast('« '+it.title+' » ajouté à ta liste')}}
+});
+app.addEventListener('submit',async e=>{
+  if(e.target.id!=='prF')return;e.preventDefault();if(PR.busy)return;const f=e.target,M=$('#prMsg'),b=$('#prGo');
+  const title=f.title.value.trim().replace(/\s+/g,' '),year=f.year.value.trim();if(!title)return;
+  if(!S.user){authDialog('login');return}
+  PR.busy=true;b.disabled=true;b.innerHTML='<span class="spin"></span>Vérification…';
+  const r=await propose(PR.kind,title,year,f.note.value.trim());PR.busy=false;b.disabled=false;b.textContent='Envoyer la proposition';
+  const msg=(t,ok)=>{M.hidden=false;M.className='authmsg'+(ok?' ok':' ko');M.innerHTML=t};
+  if(r?.status==='catalog')msg(`« ${esc(r.hit.title)} »${r.hit.year?' ('+esc(r.hit.year)+')':''} est déjà sur Kernel : tape son nom dans la recherche. <button type="button" class="linkbtn" data-praddh="${esc(r.hit.qid)}">L’ajouter à ma liste</button>`,true);
+  else if(r?.status==='exists')msg('Ce titre vient d’être ajouté au catalogue Kernel : tu peux déjà le chercher.',true);
+  else if(r?.status==='created'){msg('Proposition envoyée. Merci !',true);f.reset();award('propnew:'+kNorm(title),10,'Proposition')}
+  else if(r?.status==='voted'){msg(`Ce titre était déjà proposé : ta voix le fait monter (${r.votes} demandes).`,true);f.reset()}
+  else if(r?.status==='already')msg('Tu as déjà demandé ce titre. Il reste dans la liste.',true);
+  else if(r?.status!=='login')msg('Envoi impossible pour le moment. Réessaie.');
+  propsLoad();
+});
+
+/* ---------- Surprise ---------- */
+const GENRES={film:[['Action',['Q188473']],['Comédie',['Q157443']],['Drame',['Q130232']],['Horreur',['Q200092']],['Science-fiction',['Q471839']],['Thriller',['Q2484376']],['Animation',['Q202866']],['Romance',['Q1054574']],['Fantastique',['Q157394']],['Aventure',['Q319221']],['Policier',['Q959790']]],
+  serie:[['Drame',['Q1366112']],['Comédie',['Q170238']],['Science-fiction',['Q336059']],['Policier',['Q9335577']],['Horreur',['Q20220309']],['Fantastique',['Q98526245']],['Animation',['Q117467246']]],
+  jeu:[['Action',['Q270948','Q343568']],['RPG',['Q744038']],['Plateforme',['Q828322']],['Course',['Q860750']],['Horreur',['Q333967']],['Stratégie',['Q472055']],['Tir',['Q185029']],['Combat',['Q846224']],['Puzzle',['Q54767']],['Sport',['Q868217']],['Roguelike',['Q1143132']],['Metroidvania',['Q19643088']],['Infiltration',['Q858523']]]};
+const SU={src:'cat',kind:null,genre:'',cur:null};
+async function genrePool(kind,genre){
+  if(!genre)return wallPool(kind);
+  const key='kernel-gp-'+kind+'-'+genre;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<7*864e5&&c.v.length)return c.v}catch(_){}
+  const g=(GENRES[kind].find(x=>x[0]===genre)||[,[]])[1];const cls=POOLQ[kind][0];
+  const q=`SELECT DISTINCT ?item ?en ?steam ?s WHERE { VALUES ?g { ${g.map(x=>'wd:'+x).join(' ')} } ?item wdt:P31 ${cls}; wdt:P136 ?g; wikibase:sitelinks ?s. FILTER(?s>12) ?en schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>. OPTIONAL{?item wdt:P1733 ?steam} } ORDER BY DESC(?s) LIMIT 300`;
+  const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'}});if(!r.ok)throw new Error('sparql');const d=await r.json();
+  const seen=new Set();const v=(d.results?.bindings||[]).map(b=>({en:decodeURIComponent(b.en.value.split('/wiki/')[1]||'').replace(/_/g,' '),steam:b.steam?.value||null,kind})).filter(h=>h.en&&!seen.has(h.en)&&seen.add(h.en));
+  if(v.length){try{localStorage.setItem(key,JSON.stringify({t:Date.now(),v}))}catch(_){}}return v;
+}
+async function surprisePick(){
+  const kind=SU.kind;
+  if(SU.src==='mine'){const L=Object.values(S.items).filter(i=>i.type===kind&&i.status==='want');if(!L.length)return {none:'mine'};const it=L[Math.floor(Math.random()*L.length)];return {it}}
+  const pool=shuffle(await genrePool(kind,SU.genre));const have=new Set(Object.values(S.items).map(i=>(i.en||'')+'|'+kNorm(i.title)));
+  for(const c of pool.slice(0,8)){
+    try{const e=await WD({action:'wbgetentities',sites:'enwiki',titles:c.en,props:'claims|labels|sitelinks',languages:'fr|en',sitefilter:'enwiki|frwiki'});
+      const [qid,x]=Object.entries(e.entities||{})[0]||[];if(!x||qid.startsWith('-'))continue;
+      const title=x.labels?.fr?.value||x.labels?.en?.value||c.en;if(have.has(c.en+'|'+kNorm(title))||Object.values(S.items).some(i=>i.qid===qid||kNorm(i.title)===kNorm(title)))continue;
+      const cl=x.claims||{};const d=wdDate(cl);const ns=cl.P2437?.[0]?.mainsnak?.datavalue?.value?.amount;
+      const h={qid,title,year:d?d.slice(0,4):'',kind,en:c.en,fr:x.sitelinks?.frwiki?.title||null,steam:wdStr(cl,'P1733')||c.steam,seasons:ns?Math.max(1,parseInt(ns,10)||1):null};
+      await postersFor([h],500);if(!h.poster)continue;S.catReg[qid]=h;return {h};
+    }catch(_){}
+  }
+  return {none:'cat'};
+}
+function surpriseDialog(){
+  const G=S.uni==='game';SU.kind=SU.kind&&UNI[S.uni].types.includes(SU.kind)?SU.kind:(G?'jeu':'film');
+  const s=openSheet(head('Surprise')+`<div class="sbody surp">
+    <p class="mut" style="margin:0">${G?'Pas d’idée de jeu ? Laisse Kernel choisir.':'Pas d’idée pour ce soir ? Laisse Kernel choisir.'}</p>
+    <div class="row"><div class="seg" id="suSrc"><button data-v="cat" class="${SU.src==='cat'?'on y':''}">Découvrir</button><button data-v="mine" class="${SU.src==='mine'?'on y':''}">Dans ma liste ${G?'à jouer':'à voir'}</button></div>
+    ${G?'':`<div class="seg" id="suKind">${['film','serie'].map(k=>`<button data-v="${k}" class="${SU.kind===k?'on y':''}">${TYPES[k].p}</button>`).join('')}</div>`}</div>
+    <div id="suG"></div>
+    <div id="suRes" class="sures"><div class="dice">🎲</div></div>
+    <div class="row" style="justify-content:center"><button class="btn pri" id="suGo">Surprends-moi</button></div></div>`,'sm');
+  const drawG=()=>{const el=$('#suG',s);if(SU.src==='mine'){el.innerHTML='';return}el.innerHTML=`<div class="chips">${[['','Peu importe']].concat(GENRES[SU.kind].map(g=>[g[0],g[0]])).map(([v,l])=>`<button class="kchip2 ${SU.genre===v?'on':''}" data-g="${esc(v)}">${esc(l)}</button>`).join('')}</div>`};
+  drawG();
+  const go=async()=>{const R=$('#suRes',s),b=$('#suGo',s);b.disabled=true;R.innerHTML='<div class="dice roll">🎲</div>';
+    let r;try{[r]=await Promise.all([surprisePick(),new Promise(x=>setTimeout(x,RM?0:700))])}catch(_){r={none:'err'}}b.disabled=false;b.textContent='Une autre';if(!s.isConnected)return;
+    if(r.none)R.innerHTML=`<p class="mut" style="text-align:center">${r.none==='mine'?`Ta liste ${G?'à jouer':'à voir'} est vide. Passe sur « Découvrir ».`:'Rien trouvé cette fois. Réessaie ou change de style.'}</p>`;
+    else if(r.it){const it=r.it;R.innerHTML=`<div class="supick"><div class="poster" style="cursor:default">${coverHTML(it)}</div><div><b>${esc(it.title)}</b><span class="mut">${esc(TYPES[it.type].s)}${it.year?' · '+esc(it.year):''}</span><div class="row"><button class="btn pri" data-suopen="${esc(it.id)}">Ouvrir la fiche</button></div></div></div>`}
+    else{const h=r.h;SU.cur=h;R.innerHTML=`<div class="supick"><div class="poster" style="cursor:default">${catCover(h)}</div><div><b>${esc(h.title)}</b><span class="mut">${esc(TYPES[h.kind].s)}${h.year?' · '+esc(h.year):''}${SU.genre?' · '+esc(SU.genre):''}</span><div class="row"><button class="btn pri" data-suadd="want">${SL('want')[h.kind]}</button><button class="btn" data-suadd="done">${SL('done')[h.kind]}</button></div></div></div>`}
+    award('surprise:'+today(),5,'Surprise')};
+  s.addEventListener('click',e=>{
+    const sr=e.target.closest('#suSrc button');if(sr){SU.src=sr.dataset.v;$$('#suSrc button',s).forEach(x=>{x.classList.toggle('on',x===sr);x.classList.toggle('y',x===sr)});drawG();return}
+    const kd=e.target.closest('#suKind button');if(kd){SU.kind=kd.dataset.v;SU.genre='';$$('#suKind button',s).forEach(x=>{x.classList.toggle('on',x===kd);x.classList.toggle('y',x===kd)});drawG();return}
+    const g=e.target.closest('[data-g]');if(g){SU.genre=g.dataset.g;drawG();return}
+    if(e.target.closest('#suGo')){go();return}
+    const o=e.target.closest('[data-suopen]');if(o){closeSheet(s);setTimeout(()=>openItem(o.dataset.suopen),230);return}
+    const a=e.target.closest('[data-suadd]');if(a&&SU.cur){const it=addFromCatalog(SU.cur,a.dataset.suadd);if(a.dataset.suadd==='done'){closeSheet(s);render();setTimeout(()=>openItem(it.id,it.type==='serie'?'1':null),240)}else{a.parentNode.innerHTML=`<span class="modechip">Ajouté à ta liste</span>`;render()}}
+  });
+}
+
+/* ---------- Sélection multiple dans la collection ---------- */
+const SEL={on:false,ids:new Set()};
+function selBar(){let b=$('#selBar');if(!SEL.on||view!=='collection'&&view!=='bibliotheque'){b&&b.remove();return}
+  if(!b){b=document.createElement('div');b.id='selBar';b.className='selbar';document.body.append(b)}
+  const n=SEL.ids.size,G=S.uni==='game';
+  b.innerHTML=`<b>${n} sélectionné${n>1?'s':''}</b><button class="btn ghost" data-sel="all">Tout sélectionner</button><select class="t" id="selSt" style="width:auto" ${n?'':'disabled'}><option value="">Changer le statut…</option>${[['done',G?'Fini':'Vu'],['prog','En cours'],['want',G?'À jouer':'À voir'],['drop','Abandonné'],['none',G?'Pas joué':'Pas vu']].map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" data-sel="del" ${n?'':'disabled'} style="${n?'background:#ff3d2e;color:#fff;border-color:transparent':''}">Supprimer</button><button class="btn pri" data-sel="end">Terminer</button>`;
+}
+function selMark(){$$('#libGrid [data-pick]').forEach(d=>d.classList.toggle('picked',SEL.ids.has(d.dataset.pick)));selBar()}
+app.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act="selmode"]');if(t){SEL.on=!SEL.on;SEL.ids.clear();document.body.classList.toggle('selmode',SEL.on);render();return}
+  if(!SEL.on||(view!=='collection'&&view!=='bibliotheque'))return;
+  const d=e.target.closest('#libGrid [data-pick]');if(!d)return;e.preventDefault();e.stopPropagation();
+  const id=d.dataset.pick;SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selMark();
+},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#selBar [data-sel]');if(!b)return;const a=b.dataset.sel;
+  if(a==='end'){SEL.on=false;SEL.ids.clear();document.body.classList.remove('selmode');render();return}
+  if(a==='all'){const all=$$('#libGrid [data-pick]').map(d=>d.dataset.pick);const full=all.every(x=>SEL.ids.has(x));all.forEach(x=>full?SEL.ids.delete(x):SEL.ids.add(x));selMark();return}
+  if(a==='del'){const n=SEL.ids.size;if(!n)return;confirmBox(`Supprimer ${n} titre${n>1?'s':''} ?`,'Leurs notes, critiques et dates de visionnage seront effacées, et ils sortiront de tes tier lists. C’est définitif.','Supprimer',()=>{SEL.ids.forEach(id=>delItem(id));SEL.ids.clear();render();toast(`${n} titre${n>1?'s':''} supprimé${n>1?'s':''}`)})}
+});
+document.addEventListener('change',e=>{if(e.target.id!=='selSt'||!e.target.value)return;const st=e.target.value,n=SEL.ids.size;
+  SEL.ids.forEach(id=>{const it=S.items[id];if(!it)return;it.status=st;if(it.type==='serie'&&(st==='done'||st==='none'))(it.seasons||[]).forEach(s=>s.status=st);if(st==='done'&&it.type!=='serie'&&!(it.logs||[]).length)it.logs=[{d:today()}];setItem(it)});
+  render();toast(`${n} titre${n>1?'s':''} mis à jour`)});
+
+/* ---------- Tier lists : miniature et suppression rapide ---------- */
+function tlThumb(l){const L=layout(l);const keys=L.T.flat().concat(L.pool).slice(0,6);
+  return `<div class="tlthumb">${keys.length?keys.map(k=>{const e=ent(k);const s=imgSrc((e.sn!=null&&(seasonsOf(e.it).find(x=>String(x.n)===String(e.sn))||{}).cover)||e.it.cover);return `<i style="${s?`background-image:url('${esc(s)}')`:`background:${grad(e.it)}`}"></i>`}).join(''):'<i></i>'.repeat(6)}</div>`}
+function delTierQuick(id){const l=S.lists[id];if(!l)return;confirmBox('Supprimer « '+l.title+' » ?','La tier list disparaît. Les titres restent dans ta collection.','Supprimer',()=>{delete S.lists[id];save('lists',id);render();toast('Tier list supprimée')})}
+
 /* ---------- Clics globaux ---------- */
 document.addEventListener('click',e=>{
   const en=e.target.closest('[data-enter]');if(en){const r=en.getBoundingClientRect();const then=en.dataset.then;switchUni(en.dataset.enter,e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2,true);if(then&&then.startsWith('tpl:')&&S.edit)setTimeout(()=>tplDialog(then.slice(4)),1150);return}
+  const dt=e.target.closest('[data-deltl]');if(dt){e.stopPropagation();delTierQuick(dt.dataset.deltl);return}
   const go=e.target.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
   const o=e.target.closest('[data-open]');if(o&&!e.target.closest('.sheet')){openItem(o.dataset.open,o.dataset.sn);return}
   const cq=e.target.closest('[data-cq]');if(cq&&!e.target.closest('.sheet')){const h=S.catReg[cq.dataset.cq];h&&catPreview(h);return}
@@ -2321,6 +2613,7 @@ document.addEventListener('click',e=>{
   if(act==='export'){const l=S.lists[view.slice(5)];l&&exportTier(l);return}
   if(!S.edit&&act!=='copyjson')return;
   if(act==='add')findDialog();
+  if(act==='surprise')surpriseDialog();
   if(act==='delaccount')deleteAccount();
   if(act==='pubtoggle'){S.profile.public=S.profile.public===false;save('meta','profile');render()}
   if(act==='sharelink'){const u=location.origin+location.pathname+'#u-'+S.profile.handle;navigator.clipboard.writeText(u).then(()=>toast('Lien copié'),()=>toast(u))}
@@ -2346,14 +2639,15 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.poster[data-open]')){e.preventDefault();openItem(e.target.dataset.open)}});
 app.addEventListener('click',e=>{const sb=e.target.closest('.seg[data-f] button');if(sb){F[sb.closest('.seg').dataset.f]=sb.dataset.v;render()}});
-app.addEventListener('change',e=>{if(e.target.id==='sortSel'){F.sort=e.target.value;$('#libGrid').innerHTML=libGrid()}});
+app.addEventListener('change',e=>{if(e.target.id==='sortSel'){F.sort=e.target.value;$('#libGrid').innerHTML=libGrid();selMark()}});
 app.addEventListener('input',e=>{
-  if(e.target.id==='libQ'){F.q=e.target.value;$('#libGrid').innerHTML=libGrid()}
+  if(e.target.id==='libQ'){F.q=e.target.value;$('#libGrid').innerHTML=libGrid();selMark()}
   if(e.target.id==='pName'){S.profile.name=e.target.value;save('meta','profile')}
   if(e.target.id==='pBio'){S.profile.bio=e.target.value;save('meta','profile')}
 });
 $('#addBtn').onclick=()=>findDialog();
 $('#searchBtn').onclick=()=>findDialog();
+$('#surpriseBtn').onclick=()=>surpriseDialog();
 $('#meBtn').onclick=meMenu;
 
 /* ---------- Démarrage ---------- */
