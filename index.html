@@ -883,6 +883,15 @@ body.selmode #libGrid [data-pick].picked .poster{outline:3px solid var(--a);outl
 @media(min-width:901px){.tlmain .toolbar{padding:4px!important;gap:4px!important}.tlmain .toolbar .btn{min-height:32px!important;padding:0 12px!important;font-size:13px!important}.tlmain .tlhead h1,.tlmain .tlhead h2{font-size:clamp(20px,2vw,28px)!important}.tlmain{gap:7px!important}.tlv{height:calc(100dvh - 84px)!important}}
 .note{min-height:0!important}.note .nl{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<style>
+.tlhead h1{font-size:clamp(16px,1.45vw,21px)!important;letter-spacing:-.02em!important}
+.tset{display:grid;gap:22px}.tset h3{display:grid;gap:2px;margin:0 0 10px}.tset h3 .mut{font:500 13px "Instrument Sans",sans-serif;text-transform:none;letter-spacing:0}
+.wlist{display:grid;gap:10px}.wrow{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:12px;align-items:center;font-size:14px;font-weight:600}.wrow b{text-align:right;color:var(--a);font-size:13px}
+.rlist{display:grid;gap:8px}.rrow{display:grid;grid-template-columns:minmax(64px,1fr) 120px 120px;gap:10px;align-items:center}
+.rrow .rl{display:block;padding:8px 10px;border-radius:10px;color:#141414;font:800 13px Unbounded,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);font-weight:600}.rrow .t{min-height:38px;padding:6px 10px}
+@media(max-width:520px){.wrow{grid-template-columns:110px minmax(0,1fr) 40px}.rrow{grid-template-columns:1fr 1fr 1fr}}
+</style>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1146,8 +1155,10 @@ function layout(l){
     l.tiers.forEach((t,k)=>(t.ids||[]).forEach(id=>{if(mem.has(id)&&!placed.has(id)){T[k].push(id);placed.add(id)}}));
     pool=members.filter(id=>!placed.has(id));
   }else{
-    const pins=l.pins||{};
-    for(const id of members){const p=pins[id];if(p==='pool'){pool.push(id);continue}const pk=p?l.tiers.findIndex(t=>t.id===p):-1;if(pk>=0){T[pk].push(id);continue}const k=natural(l,id);if(k<0)pool.push(id);else T[k].push(id)}
+    const pins=l.pins||{},free=[];
+    for(const id of members){const p=pins[id];if(p==='pool'){pool.push(id);continue}const pk=p?l.tiers.findIndex(t=>t.id===p):-1;if(pk>=0){T[pk].push(id);continue}const k=natural(l,id);if(k<0)pool.push(id);else free.push([id,k,escore(ent(id),l.mode,l.w)??-1])}
+    free.sort((a,b)=>b[2]-a[2]);
+    for(const [id,k] of free){let j=k;while(j<l.tiers.length-1&&+l.tiers[j].max>0&&T[j].length>=+l.tiers[j].max)j++;T[j].push(id)}
     T.forEach(r=>r.sort((a,b)=>(escore(ent(b),l.mode,l.w)??-1)-(escore(ent(a),l.mode,l.w)??-1)));
   }
   return {T,pool};
@@ -1181,17 +1192,33 @@ function vTier(id){
     <h1 id="tlTitle" ${S.edit?'contenteditable="true"':''} spellcheck="false">${esc(l.title)}</h1></div>
     <div class="row"><div class="seg ed" id="modeSeg">${[['manual','Manuel'],['auto','Auto · critères'],['stars','Auto · étoiles']].map(([k,t])=>`<button data-m="${k}" class="${l.mode===k?'on y':''}">${t}</button>`).join('')}</div><button class="btn" data-act="export">${IC.img}Exporter</button></div>
   </div>
-  ${l.mode==='auto'?`<div class="weights">${notesFor(l.types.includes('jeu')?'jeu':'film').map(([k,n],_,A)=>{const tot=A.reduce((x,[kk])=>x+(l.w[kk]??1),0)||1;return `<div class="tile"><div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:13px">${n}</span><span class="wv" data-wv="${k}">${Math.round((l.w[k]??1)/tot*100)} %</span></div><input type="range" min="0" max="5" step="0.5" value="${l.w[k]??1}" data-w="${k}" ${S.edit?'':'disabled'} aria-label="Poids ${n}"></div>`}).join('')}</div>`:''}
   <div class="toolbar ed">
     <button class="btn" data-act="pickfor" data-id="${esc(l.id)}">${IC.plus}Ajouter des titres</button>
     ${STANDALONE?`<button class="btn" data-act="autopost">${IC.sparkle}Trouver les affiches</button>`:''}
     <button class="btn ${S.postMode?'on':''}" data-act="postmode">${IC.img}Mode affiches</button>
     <button class="btn" data-act="addtier">Ajouter un rang</button>
-    ${auto?`<button class="btn" data-act="unpin">Retirer les épingles</button>`:''}
+    ${auto?`<button class="btn" data-act="tlset">${IC.sliders||'⚙'} Réglages du classement</button><button class="btn" data-act="unpin">Retirer les épingles</button>`:''}
     <span class="sp"></span><button class="btn ghost danger" data-act="deltier">Supprimer la liste</button>
   </div>
   <div class="board" id="board" style="grid-template-rows:repeat(${l.tiers.length},minmax(0,1fr))"></div>
   </div></div>`;
+}
+function tierSettings(l){
+  const crit=notesFor(l.types.includes('jeu')?'jeu':'film');const st=l.mode==='stars';
+  const s=openSheet(head('Réglages du classement')+`<div class="sbody tset">
+    ${l.mode==='auto'?`<section><h3>Poids des critères <span class="mut">plus un critère pèse, plus il compte dans le score</span></h3>
+      <div class="wlist">${crit.map(([k,n])=>`<div class="wrow"><span>${n}</span><input type="range" min="0" max="5" step="0.5" value="${l.w[k]??1}" data-tw="${k}" aria-label="Poids ${n}"><b data-twv="${k}"></b></div>`).join('')}</div></section>`:''}
+    <section><h3>Les rangs <span class="mut">${st?'note minimale sur 10 (2 = 1 étoile)':'score Kernel minimal sur 10'} · places maximum (vide = sans limite)</span></h3>
+      <div class="rlist">${l.tiers.map((t,k)=>`<div class="rrow"><b class="rl" style="background:${esc(t.color)}">${esc(t.label)}</b><label>Dès<input class="t" type="number" min="0" max="10" step="0.5" value="${t.min??''}" data-tmin="${k}" ${k===l.tiers.length-1?'disabled title="Le dernier rang prend tout le reste"':''}></label><label>Max<input class="t" type="number" min="1" max="999" step="1" placeholder="∞" value="${t.max||''}" data-tmax="${k}"></label></div>`).join('')}</div>
+      <p class="mut" style="font-size:13px;margin:10px 0 0">Quand un rang est plein, les titres suivants descendent au rang d’en dessous, toujours dans l’ordre de leur score. Le dernier rang n’est jamais plein.</p>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-tpreset="3">Top 3 par rang</button><button class="btn ghost" data-tpreset="5">Top 5 par rang</button><button class="btn ghost" data-tpreset="0">Sans limite</button></div></section></div>`,'sm');
+  let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderBoard(l));touchList(l)};
+  const pct=()=>{const tot=crit.reduce((x,[k])=>x+(l.w[k]??1),0)||1;$$('[data-twv]',s).forEach(b=>b.textContent=Math.round((l.w[b.dataset.twv]??1)/tot*100)+' %')};pct();
+  $$('[data-tw]',s).forEach(r=>{setP(r);r.addEventListener('input',()=>{l.w[r.dataset.tw]=+r.value;setP(r);pct();redraw()})});
+  s.addEventListener('input',e=>{const a=e.target.closest('[data-tmin]'),b=e.target.closest('[data-tmax]');
+    if(a){const v=e.target.value===''?0:Math.max(0,Math.min(10,+e.target.value));l.tiers[+a.dataset.tmin].min=v;redraw()}
+    if(b){const v=parseInt(e.target.value,10);l.tiers[+b.dataset.tmax].max=v>0?v:null;redraw()}});
+  s.addEventListener('click',e=>{const p=e.target.closest('[data-tpreset]');if(!p)return;const n=+p.dataset.tpreset;l.tiers.forEach((t,k)=>{t.max=n&&k<l.tiers.length-1?n:null});$$('[data-tmax]',s).forEach((i,k)=>i.value=l.tiers[k].max||'');redraw()});
 }
 function chipHTML(key,l){
   const e=ent(key);const auto=l.mode!=='manual';const s=auto?escore(e,l.mode,l.w):null;
@@ -1206,10 +1233,10 @@ function renderBoard(l,flip=true){
     <div class="trow">${L.T[k].map(id=>chipHTML(id,l)).join('')}</div></div>`).join('');
   $('#poolRow').innerHTML=L.pool.map(id=>chipHTML(id,l)).join('')||`<span class="mut" style="font-size:13px;padding:8px">Tout est classé.</span>`;
   $('#poolN').textContent=L.pool.length?'· '+L.pool.length:'';
-  $('#board').style.gridTemplateRows=`repeat(${l.tiers.length},minmax(${innerWidth<900?96:100}px,1fr))`;fitChips();
+  $('#board').style.gridTemplateRows=`repeat(${l.tiers.length},minmax(${innerWidth<900?96:104}px,1fr))`;fitChips();
   if(before)flipFrom(before);
 }
-function fitChips(){const b=$('#board');if(!b)return;if(innerWidth<900){b.style.removeProperty('--chh');return}const rows=[...b.querySelectorAll('.tier')];if(!rows.length)return;const rh=rows[0].clientHeight,rw=rows[0].querySelector('.trow').clientWidth-14;const maxN=Math.max(1,...rows.map(r=>r.querySelectorAll('.chip').length));let hh=Math.min(240,rh-10);while(hh>40){const w=hh*2/3,per=Math.max(1,Math.floor((rw+6)/(w+6)));if(Math.ceil(maxN/per)*(hh+6)<=rh-8)break;hh-=3}b.style.setProperty('--chh',hh+'px')}
+function fitChips(){const b=$('#board');if(!b)return;if(innerWidth<900){b.style.removeProperty('--chh');return}const rows=[...b.querySelectorAll('.tier')];if(!rows.length)return;const rh=rows[0].clientHeight,rw=rows[0].querySelector('.trow').clientWidth-14;const maxN=Math.max(1,...rows.map(r=>r.querySelectorAll('.chip').length));let hh=Math.min(260,rh-8);while(hh>40){const w=hh*2/3,per=Math.max(1,Math.floor((rw+6)/(w+6)));if(Math.ceil(maxN/per)*(hh+6)<=rh-8)break;hh-=3}b.style.setProperty('--chh',hh+'px')}
 addEventListener('resize',()=>{if(view.startsWith('tier-'))fitChips()});
 function rects(root=document){const m={};$$('[data-fid]',root).forEach(e=>m[e.dataset.fid]=e.getBoundingClientRect());return m}
 function flipFrom(before,root=document){
@@ -1414,6 +1441,7 @@ function openItem(id,sn){
   const it=S.items[id];if(!it)return;norm(it);
   if(!inUni(it)){S.uni=it.type==='jeu'?'game':'cine';try{localStorage.setItem('kernel-uni',S.uni)}catch(_){}setUniAttr(S.uni);render()}
   const E=S.edit,dis=E?'':'disabled',SER=it.type==='serie';
+  const ctxL=view.startsWith('tier-')?S.lists[view.slice(5)]:null;
   let cur=SER?(seasonsOf(it).find(x=>String(x.n)===String(sn))||seasonsOf(it)[0]):it;
   const s=openSheet(head(esc(it.label||TYPES[it.type].s),SER?'':`<button class="likebtn ${it.liked?'on':''}" id="likeB" aria-label="J'aime" ${dis}>${IC.heart}</button>`)+`<div class="sbody"><div class="det">
     <div class="side"><div class="poster" id="dCov">${coverHTML(it)}</div>
@@ -1424,7 +1452,7 @@ function openItem(id,sn){
       ${it.type==='jeu'?`<div style="margin-top:8px;max-width:220px"><label class="f">Heures de jeu<input class="t" id="dHours" inputmode="decimal" placeholder="0" value="${esc(it.hours||'')}" ${dis}></label></div>`:''}
       ${SER?`<div class="chips" id="dSerStat" style="margin-top:14px">${['done','prog','want','drop'].map(k=>`<button class="chipb ${it.status===k?'on':''}" data-v="${k}" ${dis}>Série ${STAT[k].serie.toLowerCase()}</button>`).join('')}</div><div class="stabs" id="stabs"></div><div class="spanel" id="spanel"></div>`:`<div id="spanel"></div>`}
       <div class="sec"><h3>Captures et images <span class="mut" style="font:500 13px 'Instrument Sans',sans-serif;text-transform:none">${E?'glisse, colle ou choisis':''}</span></h3><div class="shots" id="shots"></div></div>
-      <div class="row ed" style="margin-top:26px;justify-content:space-between"><button class="btn ghost" id="addToList">Ajouter à une tier list</button><button class="btn ghost danger" id="dDel">Supprimer</button></div>
+      <div class="row ed" style="margin-top:26px;justify-content:space-between"><div class="row">${ctxL?`<button class="btn" id="unplace">↩ Remettre à classer</button><button class="btn ghost" id="rmFromList">Retirer de cette tier list</button>`:''}<button class="btn ghost" id="addToList">Ajouter à une tier list</button></div><button class="btn ghost danger" id="dDel">Supprimer de ma collection</button></div>
     </div></div></div>`);
   s._onclose=()=>{if(view.startsWith('tier-')&&$('#board')&&S.lists[view.slice(5)])renderBoard(S.lists[view.slice(5)],true);else render()};
   const sv=()=>setItem(it);
@@ -1492,7 +1520,10 @@ function openItem(id,sn){
     const sh=e.target.closest('.shot');if(sh)lightbox(it.shots.map(imgSrc),+sh.dataset.k)});
   const onPaste=e=>{if(!s.isConnected){removeEventListener('paste',onPaste);return}if(!E||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();addShots(fs)}};
   addEventListener('paste',onPaste);drawShots();
-  $('#dDel',s)?.addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){delItem(it.id);closeSheet(s);toast('Titre supprimé')}else{b.dataset.c=1;b.textContent='Confirmer la suppression';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Supprimer'}},3000)}});
+  $('#dDel',s)?.addEventListener('click',()=>confirmBox('Supprimer « '+it.title+' » de ta collection ?','Ses notes et sa critique seront effacées et il disparaîtra de toutes tes tier lists. Pour seulement le sortir d’un rang, utilise « Remettre à classer ».','Supprimer',()=>{delItem(it.id);closeSheet(s);toast('Titre supprimé')}));
+  const ctxKey=()=>SER?it.id+'~'+cur.n:it.id;
+  $('#unplace',s)?.addEventListener('click',()=>{const l=ctxL,k=ctxKey();if(!l)return;if(l.mode==='manual')l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==k));else{l.pins=l.pins||{};l.pins[k]='pool'}touchList(l);closeSheet(s);toast('Remis dans « À classer »')});
+  $('#rmFromList',s)?.addEventListener('click',()=>{const l=ctxL,k=ctxKey();if(!l)return;l.members=(l.members||[]).filter(x=>x!==k);l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==k));if(l.pins)delete l.pins[k];touchList(l);closeSheet(s);toast('Retiré de la tier list')});
   $('#addToList',s)?.addEventListener('click',()=>listPicker(it));
 }
 function lightbox(srcs,k){
@@ -2673,6 +2704,7 @@ document.addEventListener('click',e=>{
   if(act==='export'){const l=S.lists[view.slice(5)];l&&exportTier(l);return}
   if(!S.edit&&act!=='copyjson')return;
   if(act==='add')findDialog();
+  if(act==='tlset'&&view.startsWith('tier-')&&S.lists[view.slice(5)])tierSettings(S.lists[view.slice(5)]);
   if(act==='surprise')surpriseDialog();
   if(act==='delaccount')deleteAccount();
   if(act==='pubtoggle'){S.profile.public=S.profile.public===false;save('meta','profile');render()}
