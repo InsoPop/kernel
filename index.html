@@ -878,12 +878,13 @@ body.selmode #libGrid [data-pick].picked .poster{outline:3px solid var(--a);outl
 .tlmain .board .chip{width:calc(var(--chh,96px) * 2 / 3)!important}
 .tm i{background-size:cover!important;background-position:center!important}
 .tplc .tm{height:auto!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;padding:12px 12px 4px!important;-webkit-mask:none!important;mask:none!important}.tplc .tm i:nth-child(n+5){display:none}.tplc .tm i{border-radius:8px;box-shadow:0 8px 18px -8px #000}
-@media(min-width:901px){.tlmain .board{overflow-y:auto;gap:6px}.tlmain .tier{grid-template-columns:clamp(54px,4.6vw,76px) minmax(0,1fr)}.tlmain .trow{padding:5px 6px;gap:6px}}
+@media(min-width:901px){.tlmain .board{overflow-y:auto;gap:6px}.tlmain .tier{grid-template-columns:clamp(66px,5.6vw,92px) minmax(0,1fr)}.tlmain .trow{padding:5px 6px;gap:6px}}
 @media(min-width:1100px){.notes{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 @media(min-width:901px){.tlmain .toolbar{padding:4px!important;gap:4px!important}.tlmain .toolbar .btn{min-height:32px!important;padding:0 12px!important;font-size:13px!important}.tlmain .tlhead h1,.tlmain .tlhead h2{font-size:clamp(20px,2vw,28px)!important}.tlmain{gap:7px!important}.tlv{height:calc(100dvh - 84px)!important}}
 .note{min-height:0!important}.note .nl{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style>
+.tlab .lt{display:block;width:100%;text-align:center;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;max-width:100%;overflow:hidden;font-size:clamp(14px,1.7vw,24px)}
 .tlhead h1{font-size:clamp(16px,1.45vw,21px)!important;letter-spacing:-.02em!important}
 .tset{display:grid;gap:22px}.tset h3{display:grid;gap:2px;margin:0 0 10px}.tset h3 .mut{font:500 13px "Instrument Sans",sans-serif;text-transform:none;letter-spacing:0}
 .wlist{display:grid;gap:10px}.wrow{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:12px;align-items:center;font-size:14px;font-weight:600}.wrow b{text-align:right;color:var(--a);font-size:13px}
@@ -1233,9 +1234,13 @@ function renderBoard(l,flip=true){
     <div class="trow">${L.T[k].map(id=>chipHTML(id,l)).join('')}</div></div>`).join('');
   $('#poolRow').innerHTML=L.pool.map(id=>chipHTML(id,l)).join('')||`<span class="mut" style="font-size:13px;padding:8px">Tout est classé.</span>`;
   $('#poolN').textContent=L.pool.length?'· '+L.pool.length:'';
+  requestAnimationFrame(fitLabels);
   $('#board').style.gridTemplateRows=`repeat(${l.tiers.length},minmax(${innerWidth<900?96:104}px,1fr))`;fitChips();
   if(before)flipFrom(before);
 }
+function fitLabels(){$$('#board .tlab .lt').forEach(fitLabel)}
+function fitLabel(el){el.style.fontSize='';const max=parseFloat(getComputedStyle(el).fontSize)||26;let f=max;el.style.fontSize=f+'px';while(f>10&&el.scrollWidth>el.clientWidth+1){f-=1;el.style.fontSize=f+'px'}}
+document.fonts&&document.fonts.ready.then(()=>fitLabels());
 function fitChips(){const b=$('#board');if(!b)return;if(innerWidth<900){b.style.removeProperty('--chh');return}const rows=[...b.querySelectorAll('.tier')];if(!rows.length)return;const rh=rows[0].clientHeight,rw=rows[0].querySelector('.trow').clientWidth-14;const maxN=Math.max(1,...rows.map(r=>r.querySelectorAll('.chip').length));let hh=Math.min(260,rh-8);while(hh>40){const w=hh*2/3,per=Math.max(1,Math.floor((rw+6)/(w+6)));if(Math.ceil(maxN/per)*(hh+6)<=rh-8)break;hh-=3}b.style.setProperty('--chh',hh+'px')}
 addEventListener('resize',()=>{if(view.startsWith('tier-'))fitChips()});
 function rects(root=document){const m={};$$('[data-fid]',root).forEach(e=>m[e.dataset.fid]=e.getBoundingClientRect());return m}
@@ -1254,7 +1259,7 @@ function bindBoard(l){
     l.mode=b.dataset.m;touchList(l);const before=rects();render();requestAnimationFrame(()=>{renderBoard(l,false);flipFrom(before)})});
   $$('[data-w]').forEach(r=>{setP(r);let raf=0;r.addEventListener('input',()=>{l.w[r.dataset.w]=+r.value;setP(r);const tot=$$('[data-w]').reduce((x,el)=>x+(l.w[el.dataset.w]??1),0)||1;$$('[data-wv]').forEach(s=>s.textContent=Math.round((l.w[s.dataset.wv]??1)/tot*100)+' %');cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderBoard(l));touchList(l)})});
   const board=$('#board');
-  board.addEventListener('input',e=>{const lab=e.target.closest('[data-lab]');if(lab){const t=l.tiers.find(t=>t.id===lab.dataset.lab);t.label=lab.textContent.trim();touchList(l)}});
+  board.addEventListener('input',e=>{const lab=e.target.closest('[data-lab]');if(lab){fitLabel(lab);const t=l.tiers.find(t=>t.id===lab.dataset.lab);t.label=lab.textContent.trim();touchList(l)}});
   board.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b)return;const k=l.tiers.findIndex(t=>t.id===b.dataset.t),t=l.tiers[k];
     if(b.dataset.tt==='color')t.color=TIERCOL[(TIERCOL.indexOf(t.color)+1)%TIERCOL.length];
     if(b.dataset.tt==='up'&&k>0){[l.tiers[k-1],l.tiers[k]]=[l.tiers[k],l.tiers[k-1]];reMin(l)}
@@ -1555,15 +1560,13 @@ function newTierDialog(preIds){
     <div style="display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:600">Mode
       <div class="seg" id="ntMode"><button type="button" data-v="manual" class="on y">Manuel</button><button type="button" data-v="auto">Auto · critères</button><button type="button" data-v="stars">Auto · étoiles</button></div>
       <span id="ntModeD" style="font-weight:500">Tu glisses chaque titre où tu veux.</span></div>
-    <div style="display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:600">Rangs
-      <div class="seg" id="ntTpl">${Object.entries(TPL).map(([k,v],n)=>`<button type="button" data-v="${k}" class="${n?'':'on'}">${esc(v.n)}</button>`).join('')}</div></div>
     ${G?'':`<div style="display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:600">Contenu<div class="chips" id="ntTypes">${['film','serie'].map(k=>`<button type="button" class="chipb on" data-v="${k}">${TYPES[k].p}</button>`).join('')}</div></div>`}
     ${preIds?'':`<label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" name="fill" checked style="width:20px;height:20px;accent-color:var(--a)">Ajouter tout de suite mes titres ${G?'finis ou en cours':'vus ou en cours (chaque saison à part)'}</label>`}
     <button class="btn pri" style="justify-self:end">Créer</button></form>`,'sm');
   let mode='manual',tpl='classic';
   const D={manual:'Tu glisses chaque titre où tu veux.',auto:'Tes notes visuel, attachement et écriture placent chaque titre ; tu règles leurs poids. Tu peux toujours épingler un titre à la main.',stars:'Tes étoiles placent chaque titre. Tu peux toujours épingler un titre à la main.'};
   segBind($('#ntMode',s),v=>{mode=v;$('#ntModeD',s).textContent=D[v]});
-  segBind($('#ntTpl',s),v=>tpl=v,false);
+
   $('#ntTypes',s)?.addEventListener('click',e=>{const b=e.target.closest('button');b&&b.classList.toggle('on')});
   $('#ntF',s).onsubmit=e=>{e.preventDefault();const types=G?['jeu']:$$('#ntTypes .on',s).map(b=>b.dataset.v);if(!types.length)return toast('Choisis au moins un type');
     const l=newList({title:e.target.title.value.trim(),mode,tpl,types,fill:e.target.fill?.checked});if(preIds)l.members=preIds.slice();setList(l);award('tier:'+l.id,20,'Tier list');closeSheet(s);location.hash='tier-'+l.id};
@@ -1794,11 +1797,10 @@ function tplDialog(id){
     <p style="margin:0">${esc(t.note)}</p>
     <div class="row">${Object.entries(t.groups).map(([g,[h,lab]])=>`<span class="modechip"><i style="width:9px;height:9px;border-radius:50%;background:hsl(${h} 70% 55%)"></i>${esc(lab)} · ${counts[g]||0}</span>`).join('')}</div>
     ${t.opt?Object.entries(t.opt).map(([g,txt])=>`<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" data-og="${g}" checked style="width:20px;height:20px;accent-color:var(--a);flex:none;margin-top:2px"><span>${esc(txt)}</span></label>`).join(''):''}
-    <div style="display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:600">Rangs<div class="seg" id="mTpl">${Object.entries(TPL).map(([k,v],n)=>`<button type="button" data-v="${k}" class="${n?'':'on'}">${esc(v.n)}</button>`).join('')}</div></div>
     <p class="mut" style="margin:0;font-size:13px">Les titres arrivent dans ta collection en « ${t.uni==='game'?'Pas joué':'Pas vu'} », avec des couvertures générées. Rien n’est classé d’avance : c’est ta liste. Pour mettre les vraies affiches, utilise ensuite « Ajouter des affiches » ou le mode affiches de la tier list.</p>
     ${ex?`<p style="margin:0;font-size:14px">Tu as déjà une tier list créée depuis ce modèle. <a href="#tier-${esc(ex.id)}" data-close>L’ouvrir</a></p>`:''}
     <div class="row" style="justify-content:space-between"><b id="mCount">${tplCount(t)} entrées</b><button class="btn pri" id="mGo">${ex?'Créer une autre liste':'Créer la tier list'}</button></div></div>`,'sm');
-  let tpl='classic';segBind($('#mTpl',s),v=>tpl=v,false);
+  let tpl='classic';
   const inc=()=>{const o={};$$('[data-og]',s).forEach(c=>o[c.dataset.og]=c.checked);return o};
   $$('[data-og]',s).forEach(c=>c.onchange=()=>$('#mCount',s).textContent=tplCount(t,inc())+' entrées');
   $('#mGo',s).onclick=()=>{const l=tplApply(id,inc(),tpl);closeSheet(s);if(STANDALONE)setTimeout(()=>autoPosters(listItems(l)),700);toast((l.members.length)+' entrées prêtes à classer');setTimeout(()=>{location.hash='tier-'+l.id},250)};
