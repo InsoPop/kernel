@@ -1158,9 +1158,9 @@ function layout(l){
   }else{
     const pins=l.pins||{},free=[];
     for(const id of members){const p=pins[id];if(p==='pool'){pool.push(id);continue}const pk=p?l.tiers.findIndex(t=>t.id===p):-1;if(pk>=0){T[pk].push(id);continue}const k=natural(l,id);if(k<0)pool.push(id);else free.push([id,k,escore(ent(id),l.mode,l.w)??-1])}
-    free.sort((a,b)=>b[2]-a[2]);
+    const tie=l.tie||{};free.sort((a,b)=>(b[2]-a[2])||((tie[a[0]]??1e9)-(tie[b[0]]??1e9)));
     for(const [id,k] of free){let j=k;while(j<l.tiers.length-1&&+l.tiers[j].max>0&&T[j].length>=+l.tiers[j].max)j++;T[j].push(id)}
-    T.forEach(r=>r.sort((a,b)=>(escore(ent(b),l.mode,l.w)??-1)-(escore(ent(a),l.mode,l.w)??-1)));
+    T.forEach(r=>r.sort((a,b)=>((escore(ent(b),l.mode,l.w)??-1)-(escore(ent(a),l.mode,l.w)??-1))||((tie[a]??1e9)-(tie[b]??1e9))));
   }
   return {T,pool};
 }
@@ -1306,7 +1306,10 @@ function dropTo(l,id,zone,idx){
   if(l.mode==='manual'){
     const L=layout(l);l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==id));
     if(zone!=='pool'){const t=l.tiers.find(t=>t.id===zone);const vis=L.T[l.tiers.indexOf(t)].filter(x=>x!==id);const ref=vis[idx];const at=ref?t.ids.indexOf(ref):t.ids.length;t.ids.splice(at<0?t.ids.length:at,0,id)}
-  }else{l.pins=l.pins||{};const nk=natural(l,id),tk=l.tiers.findIndex(t=>t.id===zone);if((zone==='pool'&&nk<0)||(tk>=0&&tk===nk))delete l.pins[id];else l.pins[id]=zone}
+  }else{l.pins=l.pins||{};const nk=natural(l,id),tk=l.tiers.findIndex(t=>t.id===zone);const L=layout(l),ck=L.T.findIndex(r=>r.includes(id));
+    if(tk>=0&&tk===ck){const row=L.T[tk].filter(x=>x!==id);row.splice(Math.max(0,Math.min(idx??row.length,row.length)),0,id);l.tie=l.tie||{};row.forEach((x,n)=>l.tie[x]=n);
+      const sc=escore(ent(id),l.mode,l.w);const same=row.filter(x=>x!==id&&escore(ent(x),l.mode,l.w)===sc).length;if(same)toast('Ordre gardé entre les titres à égalité');else toast('Ce titre n’est à égalité avec aucun autre : le score décide de sa place')}
+    else if((zone==='pool'&&nk<0)||(tk>=0&&tk===nk))delete l.pins[id];else l.pins[id]=zone}
   touchList(l);renderBoard(l);
 }
 
