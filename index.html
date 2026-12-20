@@ -888,7 +888,7 @@ body.selmode #libGrid [data-pick].picked .poster{outline:3px solid var(--a);outl
 .tlhead h1{font-size:clamp(16px,1.45vw,21px)!important;letter-spacing:-.02em!important}
 .tset{display:grid;gap:22px}.tset h3{display:grid;gap:2px;margin:0 0 10px}.tset h3 .mut{font:500 13px "Instrument Sans",sans-serif;text-transform:none;letter-spacing:0}
 .wlist{display:grid;gap:10px}.wrow{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:12px;align-items:center;font-size:14px;font-weight:600}.wrow b{text-align:right;color:var(--a);font-size:13px}
-.rlist{display:grid;gap:8px}.rrow{display:grid;grid-template-columns:minmax(64px,1fr) 120px 120px;gap:10px;align-items:center}
+.rlist{display:grid;gap:8px}.rrow{display:grid;grid-template-columns:minmax(64px,1fr) repeat(auto-fit,120px);gap:10px;align-items:center}
 .rrow .rl{display:block;padding:8px 10px;border-radius:10px;color:#141414;font:800 13px Unbounded,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);font-weight:600}.rrow .t{min-height:38px;padding:6px 10px}
 @media(max-width:520px){.wrow{grid-template-columns:110px minmax(0,1fr) 40px}.rrow{grid-template-columns:1fr 1fr 1fr}}
@@ -1156,14 +1156,17 @@ function layout(l){
     l.tiers.forEach((t,k)=>(t.ids||[]).forEach(id=>{if(mem.has(id)&&!placed.has(id)){T[k].push(id);placed.add(id)}}));
     pool=members.filter(id=>!placed.has(id));
   }else{
-    const pins=l.pins||{},free=[];
+    const pins=pinsOf(l),free=[];
     for(const id of members){const p=pins[id];if(p==='pool'){pool.push(id);continue}const pk=p?l.tiers.findIndex(t=>t.id===p):-1;if(pk>=0){T[pk].push(id);continue}const k=natural(l,id);if(k<0)pool.push(id);else free.push([id,k,escore(ent(id),l.mode,l.w)??-1])}
-    const tie=l.tie||{};free.sort((a,b)=>(b[2]-a[2])||((tie[a[0]]??1e9)-(tie[b[0]]??1e9)));
+    const tie=tieOf(l);free.sort((a,b)=>(b[2]-a[2])||((tie[a[0]]??1e9)-(tie[b[0]]??1e9)));
     for(const [id,k] of free){let j=k;while(j<l.tiers.length-1&&+l.tiers[j].max>0&&T[j].length>=+l.tiers[j].max)j++;T[j].push(id)}
     T.forEach(r=>r.sort((a,b)=>((escore(ent(b),l.mode,l.w)??-1)-(escore(ent(a),l.mode,l.w)??-1))||((tie[a]??1e9)-(tie[b]??1e9))));
   }
   return {T,pool};
 }
+const pinsOf=l=>l.mode==='stars'?(l.pinsS||(l.pinsS={})):(l.pins||(l.pins={}));
+const tieOf=l=>l.mode==='stars'?(l.tieS||(l.tieS={})):(l.tie||(l.tie={}));
+const tierFull=(l,k,row,id)=>{const m=+l.tiers[k]?.max;return m>0&&row.filter(x=>x!==id).length>=m};
 function natural(l,id){const s=escore(ent(id),l.mode,l.w);if(s==null)return -1;const k=l.tiers.findIndex(t=>s>=(+t.min||0));return k<0?l.tiers.length-1:k}
 const TPL={classic:{n:'Classique S → F',t:['S','A','B','C','D','F'],m:[9,8,6.5,5,3.5,0]},verdict:{n:'Verdict',t:['Chef-d’œuvre','Excellent','Bon','Moyen','Raté'],m:[9,7.5,6,4.5,0]},vibe:{n:'Simple',t:['J’adore','Sympa','Bof'],m:[7.5,5,0]}};
 function autoMins(n){const base={6:[9,8,6.5,5,3.5,0],5:[9,7.5,6,4.5,0],4:[8.5,7,5,0],3:[7.5,5,0],2:[6,0]}[n];return base||Array.from({length:n},(_,k)=>k===n-1?0:Math.round((10-(k+1)*10/n)*2)/2)}
@@ -1198,20 +1201,20 @@ function vTier(id){
     ${STANDALONE?`<button class="btn" data-act="autopost">${IC.sparkle}Trouver les affiches</button>`:''}
     <button class="btn ${S.postMode?'on':''}" data-act="postmode">${IC.img}Mode affiches</button>
     <button class="btn" data-act="addtier">Ajouter un rang</button>
-    ${auto?`<button class="btn" data-act="tlset">${IC.sliders||'⚙'} Réglages du classement</button><button class="btn" data-act="unpin">Retirer les épingles</button>`:''}
+    <button class="btn" data-act="tlset">⚙ ${auto?'Réglages du classement':'Places par rang'}</button>${auto?`<button class="btn" data-act="unpin">Retirer les épingles</button>`:''}
     <span class="sp"></span><button class="btn ghost danger" data-act="deltier">Supprimer la liste</button>
   </div>
   <div class="board" id="board" style="grid-template-rows:repeat(${l.tiers.length},minmax(0,1fr))"></div>
   </div></div>`;
 }
 function tierSettings(l){
-  const crit=notesFor(l.types.includes('jeu')?'jeu':'film');const st=l.mode==='stars';
+  const crit=notesFor(l.types.includes('jeu')?'jeu':'film');const st=l.mode==='stars',man=l.mode==='manual';
   const s=openSheet(head('Réglages du classement')+`<div class="sbody tset">
     ${l.mode==='auto'?`<section><h3>Poids des critères <span class="mut">plus un critère pèse, plus il compte dans le score</span></h3>
       <div class="wlist">${crit.map(([k,n])=>`<div class="wrow"><span>${n}</span><input type="range" min="0" max="5" step="0.5" value="${l.w[k]??1}" data-tw="${k}" aria-label="Poids ${n}"><b data-twv="${k}"></b></div>`).join('')}</div></section>`:''}
-    <section><h3>Les rangs <span class="mut">${st?'note minimale sur 10 (2 = 1 étoile)':'score Kernel minimal sur 10'} · places maximum (vide = sans limite)</span></h3>
-      <div class="rlist">${l.tiers.map((t,k)=>`<div class="rrow"><b class="rl" style="background:${esc(t.color)}">${esc(t.label)}</b><label>Dès<input class="t" type="number" min="0" max="10" step="0.5" value="${t.min??''}" data-tmin="${k}" ${k===l.tiers.length-1?'disabled title="Le dernier rang prend tout le reste"':''}></label><label>Max<input class="t" type="number" min="1" max="999" step="1" placeholder="∞" value="${t.max||''}" data-tmax="${k}"></label></div>`).join('')}</div>
-      <p class="mut" style="font-size:13px;margin:10px 0 0">Quand un rang est plein, les titres suivants descendent au rang d’en dessous, toujours dans l’ordre de leur score. Le dernier rang n’est jamais plein.</p>
+    <section><h3>Les rangs <span class="mut">${man?'places maximum par rang (vide = sans limite). Un rang plein refuse les nouveaux titres.':(st?'note minimale sur 10 (2 = 1 étoile)':'score Kernel minimal sur 10')+' · places maximum (vide = sans limite)'}</span></h3>
+      <div class="rlist">${l.tiers.map((t,k)=>`<div class="rrow"><b class="rl" style="background:${esc(t.color)}">${esc(t.label)}</b>${man?'':`<label>Dès<input class="t" type="number" min="0" max="10" step="0.5" value="${t.min??''}" data-tmin="${k}" ${k===l.tiers.length-1?'disabled title="Le dernier rang prend tout le reste"':''}></label>`}<label>Max<input class="t" type="number" min="1" max="999" step="1" placeholder="∞" value="${t.max||''}" data-tmax="${k}"></label></div>`).join('')}</div>
+      <p class="mut" style="font-size:13px;margin:10px 0 0">${man?'Tu ne peux plus glisser de titre dans un rang plein. Les titres déjà placés restent où ils sont.':'Quand un rang est plein, les titres suivants descendent au rang d’en dessous, toujours dans l’ordre de leur score. Le dernier rang n’est jamais plein, et tu ne peux pas y glisser un titre de plus à la main.'}</p>
       <div class="row" style="margin-top:10px"><button class="btn ghost" data-tpreset="3">Top 3 par rang</button><button class="btn ghost" data-tpreset="5">Top 5 par rang</button><button class="btn ghost" data-tpreset="0">Sans limite</button></div></section></div>`,'sm');
   let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderBoard(l));touchList(l)};
   const pct=()=>{const tot=crit.reduce((x,[k])=>x+(l.w[k]??1),0)||1;$$('[data-twv]',s).forEach(b=>b.textContent=Math.round((l.w[b.dataset.twv]??1)/tot*100)+' %')};pct();
@@ -1219,11 +1222,11 @@ function tierSettings(l){
   s.addEventListener('input',e=>{const a=e.target.closest('[data-tmin]'),b=e.target.closest('[data-tmax]');
     if(a){const v=e.target.value===''?0:Math.max(0,Math.min(10,+e.target.value));l.tiers[+a.dataset.tmin].min=v;redraw()}
     if(b){const v=parseInt(e.target.value,10);l.tiers[+b.dataset.tmax].max=v>0?v:null;redraw()}});
-  s.addEventListener('click',e=>{const p=e.target.closest('[data-tpreset]');if(!p)return;const n=+p.dataset.tpreset;l.tiers.forEach((t,k)=>{t.max=n&&k<l.tiers.length-1?n:null});$$('[data-tmax]',s).forEach((i,k)=>i.value=l.tiers[k].max||'');redraw()});
+  s.addEventListener('click',e=>{const p=e.target.closest('[data-tpreset]');if(!p)return;const n=+p.dataset.tpreset;l.tiers.forEach((t,k)=>{t.max=n&&(man||k<l.tiers.length-1)?n:null});$$('[data-tmax]',s).forEach((i,k)=>i.value=l.tiers[k].max||'');redraw()});
 }
 function chipHTML(key,l){
   const e=ent(key);const auto=l.mode!=='manual';const s=auto?escore(e,l.mode,l.w):null;
-  return `<div class="chip" data-id="${esc(key)}" data-fid="${esc(key)}" title="${esc(e.title)}">${coverHTML(e.it,e.sn)}${auto&&s!=null?`<span class="sc">${fmt(s)}</span>`:''}${auto&&l.pins&&l.pins[key]?`<span class="pin">${IC.pin}</span>`:''}</div>`;
+  return `<div class="chip" data-id="${esc(key)}" data-fid="${esc(key)}" title="${esc(e.title)}">${coverHTML(e.it,e.sn)}${auto&&s!=null?`<span class="sc">${fmt(s)}</span>`:''}${auto&&pinsOf(l)[key]?`<span class="pin">${IC.pin}</span>`:''}</div>`;
 }
 function renderBoard(l,flip=true){
   const board=$('#board');if(!board)return;
@@ -1255,7 +1258,7 @@ function bindBoard(l){
   renderBoard(l,false);
   const title=$('#tlTitle');if(title)title.addEventListener('input',()=>{l.title=title.textContent.trim()||'Sans titre';touchList(l)});
   $('#modeSeg')?.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===l.mode)return;
-    if(b.dataset.m==='manual'){const L=layout(l);l.tiers.forEach((t,k)=>t.ids=L.T[k].slice());toast('Classement figé : ajuste-le à la main')}
+    if(b.dataset.m==='manual'&&!l.tiers.some(t=>(t.ids||[]).length)){const L=layout(l);l.tiers.forEach((t,k)=>t.ids=L.T[k].slice());toast('Ton classement manuel part de ce classement auto')}
     l.mode=b.dataset.m;touchList(l);const before=rects();render();requestAnimationFrame(()=>{renderBoard(l,false);flipFrom(before)})});
   $$('[data-w]').forEach(r=>{setP(r);let raf=0;r.addEventListener('input',()=>{l.w[r.dataset.w]=+r.value;setP(r);const tot=$$('[data-w]').reduce((x,el)=>x+(l.w[el.dataset.w]??1),0)||1;$$('[data-wv]').forEach(s=>s.textContent=Math.round((l.w[s.dataset.wv]??1)/tot*100)+' %');cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderBoard(l));touchList(l)})});
   const board=$('#board');
@@ -1304,12 +1307,15 @@ function enableDrag(l){
 }
 function dropTo(l,id,zone,idx){
   if(l.mode==='manual'){
-    const L=layout(l);l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==id));
+    const L=layout(l);const zk=l.tiers.findIndex(t=>t.id===zone);
+    if(zk>=0&&!L.T[zk].includes(id)&&tierFull(l,zk,L.T[zk],id)){toast(`Le rang « ${l.tiers[zk].label} » est plein (${l.tiers[zk].max} max)`);renderBoard(l);return}
+    l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==id));
     if(zone!=='pool'){const t=l.tiers.find(t=>t.id===zone);const vis=L.T[l.tiers.indexOf(t)].filter(x=>x!==id);const ref=vis[idx];const at=ref?t.ids.indexOf(ref):t.ids.length;t.ids.splice(at<0?t.ids.length:at,0,id)}
-  }else{l.pins=l.pins||{};const nk=natural(l,id),tk=l.tiers.findIndex(t=>t.id===zone);const L=layout(l),ck=L.T.findIndex(r=>r.includes(id));
-    if(tk>=0&&tk===ck){const row=L.T[tk].filter(x=>x!==id);row.splice(Math.max(0,Math.min(idx??row.length,row.length)),0,id);l.tie=l.tie||{};row.forEach((x,n)=>l.tie[x]=n);
+  }else{const P=pinsOf(l),TI=tieOf(l);const nk=natural(l,id),tk=l.tiers.findIndex(t=>t.id===zone);const L=layout(l),ck=L.T.findIndex(r=>r.includes(id));
+    if(tk>=0&&tk!==ck&&tierFull(l,tk,L.T[tk],id)){toast(`Le rang « ${l.tiers[tk].label} » est plein (${l.tiers[tk].max} max)`);renderBoard(l);return}
+    if(tk>=0&&tk===ck){const row=L.T[tk].filter(x=>x!==id);row.splice(Math.max(0,Math.min(idx??row.length,row.length)),0,id);row.forEach((x,n)=>TI[x]=n);
       const sc=escore(ent(id),l.mode,l.w);const same=row.filter(x=>x!==id&&escore(ent(x),l.mode,l.w)===sc).length;if(same)toast('Ordre gardé entre les titres à égalité');else toast('Ce titre n’est à égalité avec aucun autre : le score décide de sa place')}
-    else if((zone==='pool'&&nk<0)||(tk>=0&&tk===nk))delete l.pins[id];else l.pins[id]=zone}
+    else if((zone==='pool'&&nk<0)||(tk>=0&&tk===nk))delete P[id];else P[id]=zone}
   touchList(l);renderBoard(l);
 }
 
@@ -1530,8 +1536,8 @@ function openItem(id,sn){
   addEventListener('paste',onPaste);drawShots();
   $('#dDel',s)?.addEventListener('click',()=>confirmBox('Supprimer « '+it.title+' » de ta collection ?','Ses notes et sa critique seront effacées et il disparaîtra de toutes tes tier lists. Pour seulement le sortir d’un rang, utilise « Remettre à classer ».','Supprimer',()=>{delItem(it.id);closeSheet(s);toast('Titre supprimé')}));
   const ctxKey=()=>SER?it.id+'~'+cur.n:it.id;
-  $('#unplace',s)?.addEventListener('click',()=>{const l=ctxL,k=ctxKey();if(!l)return;if(l.mode==='manual')l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==k));else{l.pins=l.pins||{};l.pins[k]='pool'}touchList(l);closeSheet(s);toast('Remis dans « À classer »')});
-  $('#rmFromList',s)?.addEventListener('click',()=>{const l=ctxL,k=ctxKey();if(!l)return;l.members=(l.members||[]).filter(x=>x!==k);l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==k));if(l.pins)delete l.pins[k];touchList(l);closeSheet(s);toast('Retiré de la tier list')});
+  $('#unplace',s)?.addEventListener('click',()=>{const l=ctxL,k=ctxKey();if(!l)return;if(l.mode==='manual')l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==k));else pinsOf(l)[k]='pool';touchList(l);closeSheet(s);toast('Remis dans « À classer »')});
+  $('#rmFromList',s)?.addEventListener('click',()=>{const l=ctxL,k=ctxKey();if(!l)return;l.members=(l.members||[]).filter(x=>x!==k);l.tiers.forEach(t=>t.ids=(t.ids||[]).filter(x=>x!==k));[l.pins,l.pinsS,l.tie,l.tieS].forEach(o=>o&&delete o[k]);touchList(l);closeSheet(s);toast('Retiré de la tier list')});
   $('#addToList',s)?.addEventListener('click',()=>listPicker(it));
 }
 function lightbox(srcs,k){
@@ -2729,7 +2735,7 @@ document.addEventListener('click',e=>{
   if(act==='pickfor')pickDialog(S.lists[a.dataset.id]);
   const l=S.lists[view.slice(5)];
   if(act==='addtier'&&l){l.tiers.push({id:uid(),label:'?',color:TIERCOL[l.tiers.length%TIERCOL.length],min:0,ids:[]});reMin(l);touchList(l);renderBoard(l)}
-  if(act==='unpin'&&l){l.pins={};touchList(l);renderBoard(l);toast('Épingles retirées')}
+  if(act==='unpin'&&l){if(l.mode==='stars')l.pinsS={};else l.pins={};touchList(l);renderBoard(l);toast('Épingles retirées')}
   if(act==='deltier'&&l){if(a.dataset.c){delete S.lists[l.id];save('lists',l.id);location.hash='tiers'}else{a.dataset.c=1;a.textContent='Confirmer la suppression';setTimeout(()=>{if(a.isConnected){delete a.dataset.c;a.textContent='Supprimer la liste'}},3000)}}
   if(act==='copyjson'){navigator.clipboard.writeText(JSON.stringify({items:S.items,lists:S.lists,profile:S.profile})).then(()=>toast('Sauvegarde copiée'),()=>toast('Copie refusée par le navigateur'))}
   if(act==='enrichall'){const m=items().filter(i=>!i.year||!i.creator||!(i.genres||[]).length);m.length?enrichItems(m):toast('Toutes les fiches sont complètes')}
