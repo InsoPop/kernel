@@ -1063,7 +1063,7 @@ addEventListener('resize',movePills);
 const app=$('#app');let view='bienvenue';
 function route(){
   let h=(location.hash||'').slice(1);
-  if(h.startsWith('partage=')){const c=h.slice(8);history.replaceState(null,'',location.pathname+(S.uni?'#tiers':'#bienvenue'));setTimeout(()=>openShared(c),50);h=S.uni?'tiers':'bienvenue'}
+  if(h.startsWith('partage=')||/^t-[A-Za-z0-9]{6,12}$/.test(h)){const c=h;if(!S.uni)S.uni='cine';history.replaceState(null,'',location.pathname+'#tiers');setTimeout(()=>c.startsWith('t-')?openShortShare(c.slice(2)):openShared(c.slice(8)),30);h='tiers'}
   if(h==='gaming'||h==='cinema'){const u=h==='gaming'?'game':'cine';S.uni=u;try{localStorage.setItem('kernel-uni',u)}catch(e){}history.replaceState(null,'','#accueil');h='accueil'}
   if(h==='explorer'){history.replaceState(null,'','#tiers');h='tiers'}
   if(h==='pass'&&!PASS_ON){history.replaceState(null,'','#accueil');h='accueil'}
@@ -2759,33 +2759,39 @@ function shareData(l){
   return {v:1,ti:l.title,m:l.mode,ty:l.types,w,tr:l.tiers.map(t=>{const o={l:t.label,c:t.color};if(t.min!=null)o.m=t.min;if(+t.max>0)o.x=+t.max;return o}),it:items};
 }
 async function shareTier(l){
-  const code=await packShare(shareData(l));const url=location.origin+location.pathname+'#partage='+code;
+  const data=shareData(l);data.src=l.id;let url='',short=false;
+  if(sb&&S.user){try{const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%56]).join('');
+    const {error}=await sb.from('kernel_shares').insert({id,data});if(!error){url=location.origin+location.pathname+'#t-'+id;short=true}}catch(_){}}
+  if(!url)url=location.origin+location.pathname+'#partage='+await packShare(data);
   const n=(l.members||[]).length;
   const s=openSheet(head('Partager la tier list')+`<div class="sbody" style="display:grid;gap:14px">
-    <p style="margin:0">Ce lien contient <b>les réglages</b> (rangs, couleurs, places maximum, mode, poids des critères) et <b>la liste des ${n} titre${n>1?'s':''}</b>, sans ton classement ni tes notes. La personne qui l’ouvre classe tout elle-même.</p>
+    <p style="margin:0">Ce lien ouvre directement ta tier list chez la personne, avec <b>les réglages</b> (rangs, couleurs, places maximum, mode, poids) et <b>les ${n} titre${n>1?'s':''}</b>, sans ton classement ni tes notes.</p>
     <div class="row" style="flex-wrap:nowrap"><input class="t" id="shUrl" readonly value="${esc(url)}" style="flex:1;min-width:0"><button class="btn pri" id="shCopy">Copier</button></div>
     ${navigator.share?`<button class="btn" id="shNative">Envoyer…</button>`:''}
-    ${url.length>8000?`<p class="mut" style="margin:0;font-size:13px">Le lien est long (${Math.round(url.length/1000)} 000 caractères) : certaines messageries peuvent le couper. Il marche partout si tu le colles tel quel.</p>`:''}</div>`,'sm');
+    ${short?'':`<div class="authmsg ko">Ce lien est long car tu n’es pas connecté : certaines messageries le coupent. <button class="linkbtn" id="shLogin">Connecte-toi</button> pour obtenir un lien court.</div>`}</div>`,'sm');
   const copy=()=>navigator.clipboard.writeText(url).then(()=>toast('Lien copié'),()=>{$('#shUrl',s).select();toast('Sélectionne et copie le lien')});
   $('#shCopy',s).onclick=copy;$('#shUrl',s).onclick=e=>e.target.select();
   $('#shNative',s)?.addEventListener('click',()=>navigator.share({title:l.title+' · Kernel',url}).catch(()=>{}));
+  $('#shLogin',s)?.addEventListener('click',()=>{closeSheet(s);setTimeout(()=>authDialog('login'),230)});
   copy();
 }
-async function openShared(code){
-  let d;try{d=await unpackShare(code)}catch(_){toast('Ce lien de partage est abîmé ou incomplet');location.hash=S.uni?'#tiers':'#bienvenue';return}
-  if(!d||!Array.isArray(d.tr)||!Array.isArray(d.it)){toast('Lien de partage invalide');return}
+async function openShortShare(id){
+  toast('Ouverture de la tier list partagée…');
+  try{const r=await fetch(`${SB.url}/rest/v1/kernel_shares?select=data&id=eq.${encodeURIComponent(id)}`,{headers:{apikey:SB.key,Authorization:'Bearer '+SB.key}});const a=await r.json();
+    if(!a[0]){toast('Ce lien de partage n’existe plus');location.hash='#tiers';return}openSharedData(a[0].data,'t:'+id)}
+  catch(_){toast('Impossible d’ouvrir ce partage pour le moment');location.hash='#tiers'}
+}
+function openSharedData(d,key){
+  if(!d||!Array.isArray(d.tr)||!Array.isArray(d.it)){toast('Lien de partage invalide');location.hash='#tiers';return}
   const types=(d.ty||[]).filter(t=>TYPES[t]);const u=types.includes('jeu')?'game':'cine';
   if(S.uni!==u){S.uni=u;try{localStorage.setItem('kernel-uni',u)}catch(_){}setUniAttr(u)}
-  history.replaceState(null,'',location.pathname+'#tiers');route();
-  const mode={manual:'Manuel',auto:'Auto · critères',stars:'Auto · étoiles'}[d.m]||'Manuel';
-  const s=openSheet(head('Tier list partagée')+`<div class="sbody" style="display:grid;gap:16px">
-    <div><h2 style="font-size:clamp(20px,3vw,28px);letter-spacing:-.03em;margin:0 0 6px">${esc(d.ti||'Tier list')}</h2><p class="mut" style="margin:0">${d.it.length} titre${d.it.length>1?'s':''} · ${esc(mode)} · ${d.tr.length} rangs</p></div>
-    <div class="shtiers">${d.tr.map(t=>`<span style="background:${esc(t.c||'#888')}">${esc(t.l)}${t.x?` <small>${t.x} max</small>`:''}</span>`).join('')}</div>
-    <div class="shposters">${d.it.slice(0,14).map(e=>`<i style="${e.c?`background-image:url('${esc(e.c)}')`:`background:${grad({title:e.t,type:e.k,hue:hue(e.t)%360})}`}" title="${esc(e.t)}"></i>`).join('')}${d.it.length>14?`<b>+${d.it.length-14}</b>`:''}</div>
-    <p class="mut" style="margin:0;font-size:14px">Les titres arrivent tous dans « À classer ». Ceux que tu n’as pas encore sont ajoutés à ta collection sans note ni statut.</p>
-    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-close>Plus tard</button><button class="btn pri" id="shGo">Ajouter à mes tier lists</button></div></div>`,'sm');
-  $('#shGo',s).onclick=()=>{const l=importShared(d,types);closeSheet(s);setTimeout(()=>{location.hash='tier-'+l.id},200);toast('Tier list ajoutée : à toi de classer !')};
+  if(d.src&&S.lists[d.src]){location.replace('#tier-'+d.src);return}
+  let map={};try{map=JSON.parse(localStorage.getItem('kernel-shared')||'{}')}catch(_){}
+  if(key&&map[key]&&S.lists[map[key]]){location.replace('#tier-'+map[key]);return}
+  const l=importShared(d,types);if(key){map[key]=l.id;try{localStorage.setItem('kernel-shared',JSON.stringify(map))}catch(_){}}
+  location.replace('#tier-'+l.id);setTimeout(()=>toast('Tier list ajoutée : tous les titres sont dans « À classer »'),400);
 }
+async function openShared(code){let d;try{d=await unpackShare(code)}catch(_){toast('Ce lien de partage est abîmé ou incomplet');location.hash='#tiers';return}openSharedData(d,'z:'+code.slice(0,40)+code.length)}
 function importShared(d,types){
   const mine=Object.values(S.items);const members=[];
   for(const e of d.it){if(!TYPES[e.k])continue;
