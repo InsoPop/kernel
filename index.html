@@ -922,6 +922,10 @@ body.selmode #libGrid [data-pick].picked .poster{outline:3px solid var(--a);outl
 .note input[type=range]{grid-column:1/-1;grid-row:2;height:26px}
 .sidecnt.hrs{margin-top:10px}.sidecnt.hrs .t{min-height:40px}
 </style>
+<style>
+.shtiers{display:flex;flex-wrap:wrap;gap:6px}.shtiers span{padding:6px 12px;border-radius:10px;color:#141414;font:800 13px Unbounded,sans-serif}.shtiers small{font:600 11px "Instrument Sans",sans-serif;opacity:.75}
+.shposters{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;align-items:center}.shposters i{aspect-ratio:2/3;border-radius:7px;background-size:cover;background-position:center}.shposters b{font:800 14px Unbounded,sans-serif;color:var(--mut);text-align:center}
+</style>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1059,6 +1063,7 @@ addEventListener('resize',movePills);
 const app=$('#app');let view='bienvenue';
 function route(){
   let h=(location.hash||'').slice(1);
+  if(h.startsWith('partage=')){const c=h.slice(8);history.replaceState(null,'',location.pathname+(S.uni?'#tiers':'#bienvenue'));setTimeout(()=>openShared(c),50);h=S.uni?'tiers':'bienvenue'}
   if(h==='gaming'||h==='cinema'){const u=h==='gaming'?'game':'cine';S.uni=u;try{localStorage.setItem('kernel-uni',u)}catch(e){}history.replaceState(null,'','#accueil');h='accueil'}
   if(h==='explorer'){history.replaceState(null,'','#tiers');h='tiers'}
   if(h==='pass'&&!PASS_ON){history.replaceState(null,'','#accueil');h='accueil'}
@@ -1224,7 +1229,7 @@ function vTier(id){
   <div class="tlmain">
   <div class="tlhead"><div style="flex:1 1 260px;min-width:0"><a href="#tiers" class="mut" style="text-decoration:none;font-size:13px">← Tier lists</a>
     <h1 id="tlTitle" ${S.edit?'contenteditable="true"':''} spellcheck="false">${esc(l.title)}</h1></div>
-    <div class="row"><div class="seg ed" id="modeSeg">${[['manual','Manuel'],['auto','Auto · critères'],['stars','Auto · étoiles']].map(([k,t])=>`<button data-m="${k}" class="${l.mode===k?'on y':''}">${t}</button>`).join('')}</div><button class="btn" data-act="export">${IC.img}Exporter</button></div>
+    <div class="row"><div class="seg ed" id="modeSeg">${[['manual','Manuel'],['auto','Auto · critères'],['stars','Auto · étoiles']].map(([k,t])=>`<button data-m="${k}" class="${l.mode===k?'on y':''}">${t}</button>`).join('')}</div><button class="btn" data-act="sharetl">${IC.share||'🔗'} Partager</button><button class="btn" data-act="export">${IC.img}Exporter</button></div>
   </div>
   <div class="toolbar ed">
     <button class="btn" data-act="pickfor" data-id="${esc(l.id)}">${IC.plus}Ajouter des titres</button>
@@ -2734,6 +2739,73 @@ function tlThumb(l){const L=layout(l);const keys=L.T.flat().concat(L.pool).slice
   return `<div class="tlthumb">${keys.length?keys.map(k=>{const e=ent(k);const s=imgSrc((e.sn!=null&&(seasonsOf(e.it).find(x=>String(x.n)===String(e.sn))||{}).cover)||e.it.cover);return `<i style="${s?`background-image:url('${esc(s)}')`:`background:${grad(e.it)}`}"></i>`}).join(''):'<i></i>'.repeat(6)}</div>`}
 function delTierQuick(id){const l=S.lists[id];if(!l)return;confirmBox('Supprimer « '+l.title+' » ?','La tier list disparaît. Les titres restent dans ta collection.','Supprimer',()=>{delete S.lists[id];save('lists',id);render();toast('Tier list supprimée')})}
 
+/* ---------- Partage d'une tier list : réglages + titres, sans classement ni notes ---------- */
+const b64u={enc:u8=>{let s='';u8.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);return Uint8Array.from(s,c=>c.charCodeAt(0))}};
+async function packShare(o){const raw=new TextEncoder().encode(JSON.stringify(o));
+  if(window.CompressionStream){try{const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u.enc(new Uint8Array(await new Response(cs).arrayBuffer()))}catch(_){}}
+  return 'j'+b64u.enc(raw)}
+async function unpackShare(t){const k=t[0],bin=b64u.dec(t.slice(1));let u8=bin;
+  if(k==='z'){const ds=new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'));u8=new Uint8Array(await new Response(ds).arrayBuffer())}
+  return JSON.parse(new TextDecoder().decode(u8))}
+function shareData(l){
+  const seen=new Set(),items=[];
+  for(const key of l.members||[]){const [id,sn]=key.split('~');const it=S.items[id];if(!it)continue;
+    const e={t:it.title,k:it.type};if(it.year)e.y=String(it.year);if(it.qid&&!String(it.qid).startsWith('k:'))e.q=it.qid;if(it.en)e.e=it.en;if(it.steam)e.st=it.steam;
+    const cv=imgSrc((sn!=null&&(seasonsOf(it).find(s=>String(s.n)===String(sn))||{}).cover)||it.cover||'');if(/^https:\/\//.test(cv)&&cv.length<400)e.c=cv;
+    if(sn!=null)e.s=+sn;if(it.type==='serie')e.n=seasonsOf(it).length||1;
+    const sig=(e.q||e.t)+'|'+(e.s??'');if(seen.has(sig))continue;seen.add(sig);items.push(e)}
+  const w={};for(const k of NK)if((l.w?.[k]??1)!==1)w[k]=l.w[k];
+  return {v:1,ti:l.title,m:l.mode,ty:l.types,w,tr:l.tiers.map(t=>{const o={l:t.label,c:t.color};if(t.min!=null)o.m=t.min;if(+t.max>0)o.x=+t.max;return o}),it:items};
+}
+async function shareTier(l){
+  const code=await packShare(shareData(l));const url=location.origin+location.pathname+'#partage='+code;
+  const n=(l.members||[]).length;
+  const s=openSheet(head('Partager la tier list')+`<div class="sbody" style="display:grid;gap:14px">
+    <p style="margin:0">Ce lien contient <b>les réglages</b> (rangs, couleurs, places maximum, mode, poids des critères) et <b>la liste des ${n} titre${n>1?'s':''}</b>, sans ton classement ni tes notes. La personne qui l’ouvre classe tout elle-même.</p>
+    <div class="row" style="flex-wrap:nowrap"><input class="t" id="shUrl" readonly value="${esc(url)}" style="flex:1;min-width:0"><button class="btn pri" id="shCopy">Copier</button></div>
+    ${navigator.share?`<button class="btn" id="shNative">Envoyer…</button>`:''}
+    ${url.length>8000?`<p class="mut" style="margin:0;font-size:13px">Le lien est long (${Math.round(url.length/1000)} 000 caractères) : certaines messageries peuvent le couper. Il marche partout si tu le colles tel quel.</p>`:''}</div>`,'sm');
+  const copy=()=>navigator.clipboard.writeText(url).then(()=>toast('Lien copié'),()=>{$('#shUrl',s).select();toast('Sélectionne et copie le lien')});
+  $('#shCopy',s).onclick=copy;$('#shUrl',s).onclick=e=>e.target.select();
+  $('#shNative',s)?.addEventListener('click',()=>navigator.share({title:l.title+' · Kernel',url}).catch(()=>{}));
+  copy();
+}
+async function openShared(code){
+  let d;try{d=await unpackShare(code)}catch(_){toast('Ce lien de partage est abîmé ou incomplet');location.hash=S.uni?'#tiers':'#bienvenue';return}
+  if(!d||!Array.isArray(d.tr)||!Array.isArray(d.it)){toast('Lien de partage invalide');return}
+  const types=(d.ty||[]).filter(t=>TYPES[t]);const u=types.includes('jeu')?'game':'cine';
+  if(S.uni!==u){S.uni=u;try{localStorage.setItem('kernel-uni',u)}catch(_){}setUniAttr(u)}
+  history.replaceState(null,'',location.pathname+'#tiers');route();
+  const mode={manual:'Manuel',auto:'Auto · critères',stars:'Auto · étoiles'}[d.m]||'Manuel';
+  const s=openSheet(head('Tier list partagée')+`<div class="sbody" style="display:grid;gap:16px">
+    <div><h2 style="font-size:clamp(20px,3vw,28px);letter-spacing:-.03em;margin:0 0 6px">${esc(d.ti||'Tier list')}</h2><p class="mut" style="margin:0">${d.it.length} titre${d.it.length>1?'s':''} · ${esc(mode)} · ${d.tr.length} rangs</p></div>
+    <div class="shtiers">${d.tr.map(t=>`<span style="background:${esc(t.c||'#888')}">${esc(t.l)}${t.x?` <small>${t.x} max</small>`:''}</span>`).join('')}</div>
+    <div class="shposters">${d.it.slice(0,14).map(e=>`<i style="${e.c?`background-image:url('${esc(e.c)}')`:`background:${grad({title:e.t,type:e.k,hue:hue(e.t)%360})}`}" title="${esc(e.t)}"></i>`).join('')}${d.it.length>14?`<b>+${d.it.length-14}</b>`:''}</div>
+    <p class="mut" style="margin:0;font-size:14px">Les titres arrivent tous dans « À classer ». Ceux que tu n’as pas encore sont ajoutés à ta collection sans note ni statut.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-close>Plus tard</button><button class="btn pri" id="shGo">Ajouter à mes tier lists</button></div></div>`,'sm');
+  $('#shGo',s).onclick=()=>{const l=importShared(d,types);closeSheet(s);setTimeout(()=>{location.hash='tier-'+l.id},200);toast('Tier list ajoutée : à toi de classer !')};
+}
+function importShared(d,types){
+  const mine=Object.values(S.items);const members=[];
+  for(const e of d.it){if(!TYPES[e.k])continue;
+    let it=mine.find(i=>i.type===e.k&&((e.q&&i.qid===e.q)||(kNorm(i.title)===kNorm(e.t)&&(!e.y||!i.year||String(i.year)===String(e.y)))));
+    if(!it){it={id:uid(),type:e.k,title:String(e.t).slice(0,200),year:e.y||'',creator:'',genres:[],status:'none',added:new Date().toISOString(),notes:{},logs:[],shots:[]};
+      if(e.q)it.qid=e.q;if(e.e)it.en=e.e;if(e.st)it.steam=e.st;if(e.c&&e.s==null){it.cover=e.c;it.coverAuto=true}
+      if(e.k==='serie')it.seasons=Array.from({length:Math.max(1,Math.min(60,+e.n||1))},(_,k)=>({n:k+1,status:'none',rating:null,notes:{},logs:[]}));
+      norm(it);setItem(it);mine.push(it)}
+    if(e.s!=null&&it.type==='serie'){let sn=seasonsOf(it).find(x=>+x.n===+e.s);if(!sn){it.seasons.push({n:+e.s,status:'none',rating:null,notes:{},logs:[]});norm(it);setItem(it);sn=it.seasons[it.seasons.length-1]}
+      if(e.c&&!sn.cover){sn.cover=e.c;sn.coverAuto=true;setItem(it)}members.push(it.id+'~'+e.s)}
+    else members.push(it.id)}
+  const l=newList({title:d.ti||'Tier list partagée',mode:['manual','auto','stars'].includes(d.m)?d.m:'manual',types:types.length?types:UNI[S.uni].types});
+  Object.assign(l.w,d.w||{});
+  l.tiers=d.tr.slice(0,20).map((t,k)=>({id:uid(),label:String(t.l||'?').slice(0,40),color:/^#[0-9a-f]{3,8}$/i.test(t.c||'')?t.c:TIERCOL[k%TIERCOL.length],min:typeof t.m==='number'?t.m:null,max:t.x>0?+t.x:null,ids:[]}));
+  l.members=[...new Set(members)];l.pins={};l.pinsS={};
+  l.shared=true;setList(l);
+  if(STANDALONE)setTimeout(()=>autoPosters(l.members.map(k=>S.items[k.split('~')[0]]).filter(i=>i&&!i.cover),false,true),600);
+  return l;
+}
+
 /* ---------- Clics globaux ---------- */
 document.addEventListener('click',e=>{
   const en=e.target.closest('[data-enter]');if(en){const r=en.getBoundingClientRect();const then=en.dataset.then;switchUni(en.dataset.enter,e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2,true);if(then&&then.startsWith('tpl:')&&S.edit)setTimeout(()=>tplDialog(then.slice(4)),1150);return}
@@ -2747,6 +2819,7 @@ document.addEventListener('click',e=>{
   if(act==='export'){const l=S.lists[view.slice(5)];l&&exportTier(l);return}
   if(!S.edit&&act!=='copyjson')return;
   if(act==='add')findDialog();
+  if(act==='sharetl'&&view.startsWith('tier-')&&S.lists[view.slice(5)])shareTier(S.lists[view.slice(5)]);
   if(act==='tlset'&&view.startsWith('tier-')&&S.lists[view.slice(5)])tierSettings(S.lists[view.slice(5)]);
   if(act==='surprise')surpriseDialog();
   if(act==='delaccount')deleteAccount();
