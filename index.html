@@ -905,6 +905,23 @@ body.selmode #libGrid [data-pick].picked .poster{outline:3px solid var(--a);outl
 .kpill b{font-size:18px!important;min-width:22px;text-align:center}
 #passChip[hidden]{display:none!important}
 </style>
+<style>
+@media(min-width:1000px){
+ .notes{grid-template-columns:1fr 1fr!important;column-gap:10px!important;row-gap:8px!important}
+ .note{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;row-gap:2px!important;padding:9px 14px 6px!important}
+ .note .nl{grid-column:1;grid-row:1}
+ .note>.row>.row{grid-column:2;grid-row:1}
+ .note input[type=range]{grid-column:1/-1;grid-row:2;height:26px}
+ .notes .note:last-child:nth-child(odd){grid-column:1/-1}
+}
+</style>
+<style>
+.note{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;row-gap:2px!important;padding:9px 14px 6px!important}
+.note .nl{grid-column:1;grid-row:1}
+.note>.row>.row{grid-column:2;grid-row:1}
+.note input[type=range]{grid-column:1/-1;grid-row:2;height:26px}
+.sidecnt.hrs{margin-top:10px}.sidecnt.hrs .t{min-height:40px}
+</style>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -932,9 +949,9 @@ const IC={
 
 const TYPES={film:{s:'Film',p:'Films'},serie:{s:'Série',p:'Séries'},jeu:{s:'Jeu',p:'Jeux'}};
 const STAT={done:{film:'Vu',serie:'Vue',jeu:'Fini',season:'Vue'},prog:{film:'En cours',serie:'En cours',jeu:'En cours',season:'En cours'},want:{film:'À voir',serie:'À voir',jeu:'À jouer',season:'À voir'},drop:{film:'Abandonné',serie:'Abandonnée',jeu:'Abandonné',season:'Abandonnée'},full:{jeu:'100 %'},none:{film:'Pas vu',serie:'Pas vue',jeu:'Pas joué',season:'Pas vue'}};
-const NOTES_F=[['v','Image','Mise en scène, photographie, effets, direction artistique.'],['e','Scénario','Histoire, dialogues, structure, rythme.'],['i','Personnages','Personnages, jeu des acteurs, doublage.'],['s','Son et musique','Bande originale, sound design, ambiance sonore.'],['a','Émotion','Ce que ça t’a fait, l’envie d’y revenir.']];
-const NOTES_G=[['g','Gameplay','Sensations, mécaniques, maniabilité, level design.'],['v','Direction artistique','Graphismes, style, ambiance visuelle.'],['e','Histoire et univers','Scénario, personnages, monde, lore.'],['s','Son et musique','Bande-son, sound design, doublage.'],['a','Plaisir','Le fun, l’envie d’y revenir, la rejouabilité.']];
-const NOTES=NOTES_F,NK=['g','v','e','i','s','a'];
+const NOTES_F=[['v','Image','Mise en scène, photographie, effets, direction artistique.'],['e','Scénario','Histoire, dialogues, structure, rythme.'],['i','Personnages','Personnages, jeu des acteurs, doublage.'],['r','Rythme','Longueurs, montage, tension, durée.'],['s','Son et musique','Bande originale, sound design, ambiance sonore.'],['a','Émotion','Ce que ça t’a fait, l’envie d’y revenir.']];
+const NOTES_G=[['g','Gameplay','Sensations, mécaniques, maniabilité, level design.'],['v','Direction artistique','Graphismes, style, ambiance visuelle.'],['e','Histoire et univers','Scénario, personnages, monde, lore.'],['c','Contenu et durée de vie','Quantité, variété, rejouabilité, quêtes annexes.'],['t','Technique','Performances, fluidité, bugs, temps de chargement.'],['s','Son et musique','Bande-son, sound design, doublage.'],['a','Plaisir','Le fun, l’envie d’y revenir, la rejouabilité.']];
+const NOTES=NOTES_F,NK=['g','v','e','i','r','c','t','s','a'];
 const notesFor=t=>t==='jeu'?NOTES_G:NOTES_F;
 const TIERCOL=['#ff6b6b','#ffa94d','#ffd43b','#a9e34b','#4dd4ff','#b197fc','#f783ac','#e9ecef'];
 const UNI={cine:{n:'Cinéma',types:['film','serie']},game:{n:'Gaming',types:['jeu']}};
@@ -1186,7 +1203,7 @@ function autoMins(n){const base={6:[9,8,6.5,5,3.5,0],5:[9,7.5,6,4.5,0],4:[8.5,7,
 function reMin(l){const m=autoMins(l.tiers.length);l.tiers.forEach((t,k)=>t.min=m[k])}
 function newList(o){
   const tp=TPL[o.tpl]||TPL.classic;
-  const l={id:uid(),title:o.title||'Nouvelle tier list',mode:o.mode||'manual',types:o.types||UNI[S.uni].types,w:{g:1,v:1,e:1,i:1,s:1,a:1},pins:{},members:[],created:new Date().toISOString(),updated:new Date().toISOString(),tiers:tp.t.map((x,k)=>({id:uid(),label:x,color:TIERCOL[k%TIERCOL.length],min:tp.m[k],ids:[]}))};
+  const l={id:uid(),title:o.title||'Nouvelle tier list',mode:o.mode||'manual',types:o.types||UNI[S.uni].types,w:{g:1,v:1,e:1,i:1,r:1,c:1,t:1,s:1,a:1},pins:{},members:[],created:new Date().toISOString(),updated:new Date().toISOString(),tiers:tp.t.map((x,k)=>({id:uid(),label:x,color:TIERCOL[k%TIERCOL.length],min:tp.m[k],ids:[]}))};
   if(o.fill)l.members=Object.values(S.items).filter(i=>l.types.includes(i.type)&&(['done','prog','full','drop'].includes(i.status)||iRating(i))).flatMap(keysOf);
   return l;
 }
@@ -1472,11 +1489,11 @@ function openItem(id,sn){
   let cur=SER?(seasonsOf(it).find(x=>String(x.n)===String(sn))||seasonsOf(it)[0]):it;
   const s=openSheet(head(esc(it.label||TYPES[it.type].s),SER?'':`<button class="likebtn ${it.liked?'on':''}" id="likeB" aria-label="J'aime" ${dis}>${IC.heart}</button>`)+`<div class="sbody"><div class="det">
     <div class="side"><div class="poster" id="dCov">${coverHTML(it)}</div>
-      <div><button class="btn covbtn ed" id="covBtn">${IC.img}Changer l’affiche</button><div id="sideCnt" class="sidecnt"></div>
+      <div><button class="btn covbtn ed" id="covBtn">${IC.img}Changer l’affiche</button><div id="sideCnt" class="sidecnt"></div>${it.type==='jeu'?`<label class="sidecnt hrs"><span class="mut">Heures de jeu</span><input class="t" id="dHours" inputmode="decimal" placeholder="0" value="${esc(it.hours||'')}" ${dis}></label>`:''}
       ${SER?`<div class="scorebox" style="margin-top:12px;padding:12px 14px"><div><div class="mut" style="font-size:12px;font-weight:600">Moyenne des saisons</div><b style="font-size:26px" id="serAvg">${fmt(iscore(it))}</b> <span class="stars" id="serStars">${starsTxt(iRating(it))}</span></div></div>`:''}</div></div>
     <div>
       <input class="t" id="dTitle" value="${esc(it.title)}" style="font:700 clamp(22px,3vw,30px) Unbounded,sans-serif;border-color:transparent;background:transparent;padding:4px 0" ${dis} aria-label="Titre">
-      ${it.type==='jeu'?`<div style="margin-top:8px;max-width:220px"><label class="f">Heures de jeu<input class="t" id="dHours" inputmode="decimal" placeholder="0" value="${esc(it.hours||'')}" ${dis}></label></div>`:''}
+      
       ${SER?`<div class="chips" id="dSerStat" style="margin-top:14px">${['done','prog','want','drop'].map(k=>`<button class="chipb ${it.status===k?'on':''}" data-v="${k}" ${dis}>Série ${STAT[k].serie.toLowerCase()}</button>`).join('')}</div><div class="stabs" id="stabs"></div><div class="spanel" id="spanel"></div>`:`<div id="spanel"></div>`}
       <div class="sec"><h3>Captures et images <span class="mut" style="font:500 13px 'Instrument Sans',sans-serif;text-transform:none">${E?'glisse, colle ou choisis':''}</span></h3><div class="shots" id="shots"></div></div>
       <div class="row ed" style="margin-top:26px;justify-content:space-between"><div class="row">${ctxL?`<button class="btn" id="unplace">↩ Remettre à classer</button><button class="btn ghost" id="rmFromList">Retirer de cette tier list</button>`:''}<button class="btn ghost" id="addToList">Ajouter à une tier list</button></div><button class="btn ghost danger" id="dDel">Supprimer de ma collection</button></div>
@@ -2355,7 +2372,7 @@ function vLanding(){
       <button class="uc cine" data-enter="cine"><div class="art"><div class="beam"></div><div class="strip2">${'<i></i>'.repeat(10)}</div></div><b>Cinéma</b><span>Films et séries, chaque saison notée à part. Tout le catalogue, import Letterboxd.</span><em>Entrer côté ciné</em></button>
     </div></section>
   <section class="pillars">
-    <div class="pillar rv" style="--i:0"><span class="vstars" style="font-size:30px">★★★★½</span><h3>Note</h3><p>Des étoiles pour l’avis rapide, cinq critères sur 10 pour aller plus loin, pensés à part pour les films et pour les jeux.</p></div>
+    <div class="pillar rv" style="--i:0"><span class="vstars" style="font-size:30px">★★★★½</span><h3>Note</h3><p>Des étoiles pour l’avis rapide, des critères sur 10 pour aller plus loin : six pour les films et les séries, sept pour les jeux.</p></div>
     <div class="pillar rv" style="--i:1"><div style="display:grid;gap:6px">${['S','A','B'].map((t,k)=>`<div style="display:flex;gap:6px;align-items:center"><b style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#111;background:${TIERCOL[k]};font:800 12px Unbounded,sans-serif">${t}</b>${'<i style="width:20px;height:28px;border-radius:5px;background:#ffffff1f"></i>'.repeat(4-k)}</div>`).join('')}</div><h3>Classe</h3><p>Glisse tes titres à la main, ou laisse tes notes ranger la tier list. Exporte-la en image pour la partager.</p></div>
     <div class="pillar rv" style="--i:2"><span style="font-size:34px">🎲</span><h3>Découvre</h3><p>Tout le catalogue des films, séries et jeux, des nouveautés chaque semaine, et un tirage au sort selon le style qui te tente.</p></div>
   </section>
