@@ -828,7 +828,7 @@ body.logged.landing .apponly{display:flex!important}
 @keyframes roll{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
 .supick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;width:100%;animation:tileIn .5s var(--spring) both}
 .supick b{display:block;font:800 22px/1.15 Unbounded,sans-serif;letter-spacing:-.03em;margin-bottom:6px}.supick .row{margin-top:14px}
-.surpbtn{margin:16px 0 10px;background:rgba(255,255,255,.08)}
+.surpbtn{margin:16px 0 10px;background:rgba(255,255,255,.08);justify-self:start;width:auto}
 #libGrid [data-pick]{position:relative}
 body.selmode #libGrid [data-pick]{cursor:pointer}
 body.selmode #libGrid [data-pick]::after{content:"";position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);z-index:3}
@@ -893,6 +893,18 @@ body.selmode #libGrid [data-pick].picked .poster{outline:3px solid var(--a);outl
 .rrow label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);font-weight:600}.rrow .t{min-height:38px;padding:6px 10px}
 @media(max-width:520px){.wrow{grid-template-columns:110px minmax(0,1fr) 40px}.rrow{grid-template-columns:1fr 1fr 1fr}}
 </style>
+<style>
+.notes{grid-template-columns:1fr!important;gap:6px!important}
+.note:not(.set) input[type=range]{opacity:.4}.note:not(.set) .nv{color:var(--mut)}
+.note{display:grid!important;grid-template-columns:118px minmax(0,1fr) 54px!important;align-items:center;gap:12px!important;padding:8px 12px!important;border-radius:14px!important}
+.note>.row{display:contents!important}
+.note .nl{grid-column:1;grid-row:1;font-size:13.5px}
+.note input[type=range]{grid-column:2;grid-row:1;width:100%;margin:0;height:28px;cursor:pointer}
+.note>.row>.row{grid-column:3;grid-row:1;justify-self:end;display:flex!important;gap:6px;align-items:center}
+.note .nv{font:800 16px Unbounded,sans-serif;min-width:26px;text-align:right}
+.kpill b{font-size:18px!important;min-width:22px;text-align:center}
+#passChip[hidden]{display:none!important}
+</style>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -920,7 +932,7 @@ const IC={
 
 const TYPES={film:{s:'Film',p:'Films'},serie:{s:'Série',p:'Séries'},jeu:{s:'Jeu',p:'Jeux'}};
 const STAT={done:{film:'Vu',serie:'Vue',jeu:'Fini',season:'Vue'},prog:{film:'En cours',serie:'En cours',jeu:'En cours',season:'En cours'},want:{film:'À voir',serie:'À voir',jeu:'À jouer',season:'À voir'},drop:{film:'Abandonné',serie:'Abandonnée',jeu:'Abandonné',season:'Abandonnée'},full:{jeu:'100 %'},none:{film:'Pas vu',serie:'Pas vue',jeu:'Pas joué',season:'Pas vue'}};
-const NOTES_F=[['v','Image','Mise en scène, photographie, effets, direction artistique.'],['e','Scénario','Histoire, dialogues, structure, rythme.'],['i','Interprétation','Jeu des acteurs, personnages, doublage.'],['s','Son et musique','Bande originale, sound design, ambiance sonore.'],['a','Émotion','Ce que ça t’a fait, l’envie d’y revenir.']];
+const NOTES_F=[['v','Image','Mise en scène, photographie, effets, direction artistique.'],['e','Scénario','Histoire, dialogues, structure, rythme.'],['i','Personnages','Personnages, jeu des acteurs, doublage.'],['s','Son et musique','Bande originale, sound design, ambiance sonore.'],['a','Émotion','Ce que ça t’a fait, l’envie d’y revenir.']];
 const NOTES_G=[['g','Gameplay','Sensations, mécaniques, maniabilité, level design.'],['v','Direction artistique','Graphismes, style, ambiance visuelle.'],['e','Histoire et univers','Scénario, personnages, monde, lore.'],['s','Son et musique','Bande-son, sound design, doublage.'],['a','Plaisir','Le fun, l’envie d’y revenir, la rejouabilité.']];
 const NOTES=NOTES_F,NK=['g','v','e','i','s','a'];
 const notesFor=t=>t==='jeu'?NOTES_G:NOTES_F;
@@ -1032,6 +1044,7 @@ function route(){
   let h=(location.hash||'').slice(1);
   if(h==='gaming'||h==='cinema'){const u=h==='gaming'?'game':'cine';S.uni=u;try{localStorage.setItem('kernel-uni',u)}catch(e){}history.replaceState(null,'','#accueil');h='accueil'}
   if(h==='explorer'){history.replaceState(null,'','#tiers');h='tiers'}
+  if(h==='pass'&&!PASS_ON){history.replaceState(null,'','#accueil');h='accueil'}
   if(!h)h=S.uni?'accueil':'bienvenue';
   if(h!=='bienvenue'&&!S.uni)S.uni='cine';
   view=h;
@@ -1327,7 +1340,7 @@ async function exportTier(l,noRemote){
   const rowsH=l.tiers.map((t,k)=>Math.max(1,Math.ceil(L.T[k].length/perRow))*(ch+gap)+gap+4);
   const H=pad+150+rowsH.reduce((a,b)=>a+b+12,0)+70;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const cs=getComputedStyle(document.documentElement);let A=cs.getPropertyValue('--a').trim()||'#ffcb3a',B=cs.getPropertyValue('--b').trim()||'#ff3d2e';const XT=EXPT[pass().eq.theme]||null;if(XT){A=XT.a;B=XT.b}
+  const cs=getComputedStyle(document.documentElement);let A=cs.getPropertyValue('--a').trim()||'#ffcb3a',B=cs.getPropertyValue('--b').trim()||'#ff3d2e';const XT=PASS_ON&&EXPT[pass().eq.theme]||null;if(XT){A=XT.a;B=XT.b}
   x.fillStyle=XT?XT.bg:'#070708';x.fillRect(0,0,W,H);
   const ca=(c,al)=>{const m=c.match(/\d+(\.\d+)?/g);if(c.startsWith('rgb')&&m)return `rgba(${m[0]},${m[1]},${m[2]},${al})`;if(/^#[0-9a-f]{6}$/i.test(c))return c+Math.round(al*255).toString(16).padStart(2,'0');return `rgba(255,255,255,${al})`};
   const glow=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,ca(col,.4));g.addColorStop(1,ca(col,0));x.fillStyle=g;x.fillRect(0,0,W,H)};
@@ -2136,6 +2149,7 @@ async function fillDiscover(box){
 }
 
 /* ---------- Pop Pass : grains, niveaux, récompenses, défis ---------- */
+const PASS_ON=false;
 const SEASON={n:'Saison 1 · Avant-première',end:'2027-03-31',max:30,per:100};
 const REW=[[1,'title','Spectateur'],[2,'frame','beurre','Cadre Beurre'],[3,'banner','neon','Bannière Néon'],[4,'title','Mange-popcorn'],[5,'frame','arc','Cadre Arc-en-ciel'],[6,'theme','ticket','Export Ticket'],[7,'title','Critique en herbe'],[8,'banner','sun','Bannière Coucher de soleil'],[9,'frame','pixel','Cadre Pixel'],[10,'title','Fin connaisseur'],[11,'banner','gal','Bannière Galaxie'],[12,'frame','neon','Cadre Néon'],[13,'theme','arcade','Export Arcade'],[14,'title','Rat de vidéoclub'],[15,'banner','film','Bannière Pellicule'],[16,'frame','holo','Cadre Holographique'],[17,'title','Boss final'],[18,'banner','aur','Bannière Aurore'],[19,'theme','or','Export Or'],[20,'title','Légende du canapé'],[21,'frame','flam','Cadre Flammes'],[22,'banner','arc','Bannière Arcade'],[23,'title','Programmateur'],[24,'frame','diam','Cadre Diamant'],[25,'banner','red','Bannière Tapis rouge'],[26,'theme','neon','Export Néon'],[27,'title','Grand critique'],[28,'frame','ecl','Cadre Éclipse'],[29,'banner','holo','Bannière Holographique'],[30,'frame','or','Cadre Kernel d’or']].map(([l,t,v,n])=>({l,t,v,n:n||v}));
 const EXPT={ticket:{bg:'#17110b',a:'#ffcb3a',b:'#e8853a'},arcade:{bg:'#0b0820',a:'#ff4fd8',b:'#3f86ff'},or:{bg:'#0d0b06',a:'#fff3b0',b:'#c99a1e'},neon:{bg:'#05050a',a:'#4dd4ff',b:'#ff4fd8'}};
@@ -2149,6 +2163,7 @@ const weekIdx=()=>Math.round((weekStart().getTime()-new Date(2026,0,5).getTime()
 function weekly(){const w=weekIdx(),ws=weekStart().getTime(),P=pass();return [0,1,2].map(j=>CH[((w*3+j)%CH.length+CH.length)%CH.length]).map(([k,n,goal,pts])=>({k,n,goal,pts,c:Math.min(goal,P.ev.filter(e=>e[0]>=ws&&e[1]===k).length),done:!!P.got['ch:'+w+':'+k]}))}
 function checkChallenges(){weekly().forEach(c=>{if(!c.done&&c.c>=c.goal)award('ch:'+weekIdx()+':'+c.k,c.pts,'Défi réussi')})}
 function award(key,pts,label){
+  if(!PASS_ON)return 0;
   if(!S.edit||S.viewing)return 0;const P=pass();if(P.got[key])return 0;
   pts=Math.round(pts*(+S.cfg?.season?.mult||1));P.got[key]=Date.now();const before=lvl(P.xp);P.xp+=pts;P.ev.push([Date.now(),key.split(':')[0]]);if(P.ev.length>800)P.ev.splice(0,P.ev.length-800);
   save('meta','profile');xpToast(pts,label);drawPass();
@@ -2157,7 +2172,7 @@ function award(key,pts,label){
   return pts;
 }
 function xpToast(p,label){$$('.xpt').forEach(x=>x.remove());const t=document.createElement('div');t.className='xpt';t.textContent=`+${p} grains${label?' · '+label:''}`;document.body.append(t);setTimeout(()=>t.remove(),2000)}
-function drawPass(){const P=pass(),c=$('#passChip');if(!c)return;c.querySelector('.ring').style.setProperty('--p',lvlPct(P.xp));$('#pcL').textContent=lvl(P.xp)}
+function drawPass(){const P=pass(),c=$('#passChip');if(!c)return;c.hidden=!PASS_ON;if(!PASS_ON)return;c.querySelector('.ring').style.setProperty('--p',lvlPct(P.xp));$('#pcL').textContent=lvl(P.xp)}
 function confetti(n=70){if(RM)return;const cols=['#ffcb3a','#ff3d2e','#ff4fd8','#3f86ff','#a9e34b','#fff'];for(let i=0;i<n;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.setProperty('--dx',(Math.random()*200-100)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=(2+Math.random()*1.4)+'s';document.body.append(c);setTimeout(()=>c.remove(),4200)}}
 function rewardPrev(r,size=1){
   if(r.t==='frame')return `<span class="fr fr-${r.v}">${avatarHTML(Math.round(46*size))}</span>`;
@@ -2173,7 +2188,7 @@ function levelUp(L){
 }
 function claim(L){const P=pass(),r=REW.find(x=>x.l===L);if(!r||L>lvl(P.xp)||P.claimed.includes(L))return;P.claimed.push(L);if(r.t!=='title'||!P.eq.title)P.eq[r.t]=r.v;if(r.t==='title')P.eq.title=r.v;save('meta','profile');confetti(40);toast('« '+r.n+' » récupéré et équipé');drawMe();if(view==='pass'||view==='profil')render()}
 function equip(t,v){const P=pass();P.eq[t]=P.eq[t]===v?null:v;save('meta','profile');drawMe();render()}
-function framed(size){const f=pass().eq.frame;return f?`<span class="fr fr-${esc(f)}">${avatarHTML(size)}</span>`:avatarHTML(size)}
+function framed(size){const f=PASS_ON&&pass().eq.frame;return f?`<span class="fr fr-${esc(f)}">${avatarHTML(size)}</span>`:avatarHTML(size)}
 function vPass(){
   const P=pass(),L=lvl(P.xp),pct=lvlPct(P.xp),days=Math.max(0,Math.ceil((new Date(SEASON.end)-new Date())/864e5));
   const next=REW.find(r=>r.l>L);const wk=weekly();const toClaim=REW.filter(r=>r.l<=L&&!P.claimed.includes(r.l)).length;
@@ -2313,11 +2328,11 @@ function vPublic(h){
   const P=S.pub;if(!P||P.h!==h){setTimeout(()=>loadPublic(h));return '<div class="loadline"><span class="spin"></span>Chargement du profil…</div>'}
   if(P.loading)return '<div class="loadline"><span class="spin"></span>Chargement du profil…</div>';
   if(P.err)return `<div class="tile empty">${esc(P.err)} <a href="#accueil">Retour</a></div>`;
-  const d=P.d,pr=d.profile||{},its=d.items||{},eq=pr.pass?.eq||{};const L=lvl(pr.pass?.xp||0);
+  const d=P.d,pr=d.profile||{},its=d.items||{},eq=PASS_ON?(pr.pass?.eq||{}):{};const L=lvl(pr.pass?.xp||0);
   const card=id=>{const it=its[id];return it?`<div>${posterHTML(it,{badge:false})}<div style="font-size:13px;margin-top:6px;font-weight:600">${esc(it.title)}</div></div>`:''};
   const rec=Object.values(its).filter(i=>i.rating).sort((a,b)=>(lastLog(b)||'').localeCompare(lastLog(a)||'')).slice(0,12);
   const av=pr.avatar?`<img src="${esc(imgSrc(pr.avatar))}" alt="" style="width:112px;height:112px">`:`<span class="ini" style="width:112px;height:112px;font-size:40px">${esc((pr.name||'?')[0].toUpperCase())}</span>`;
-  return `<section class="tile pbanner" style="--i:0"><div class="pcover ${eq.banner?'bn-'+esc(eq.banner):''}"></div><div class="pmain"><span class="${eq.frame?'fr fr-'+esc(eq.frame):''} avbtn big">${av}</span><div style="flex:1 1 260px"><h1 style="font-size:clamp(28px,4vw,44px)">${esc(pr.name||P.h)}</h1>${eq.title?`<span class="ptitle">${esc(eq.title)}</span>`:''}<p class="mut" style="margin:6px 0 0">@${esc(P.h)} · Pop Pass niveau ${L}</p>${pr.bio?`<p style="margin:10px 0 0;max-width:60ch">${esc(pr.bio)}</p>`:''}</div></div></section>
+  return `<section class="tile pbanner" style="--i:0"><div class="pcover ${eq.banner?'bn-'+esc(eq.banner):''}"></div><div class="pmain"><span class="${eq.frame?'fr fr-'+esc(eq.frame):''} avbtn big">${av}</span><div style="flex:1 1 260px"><h1 style="font-size:clamp(28px,4vw,44px)">${esc(pr.name||P.h)}</h1>${eq.title?`<span class="ptitle">${esc(eq.title)}</span>`:''}<p class="mut" style="margin:6px 0 0">@${esc(P.h)}${PASS_ON?' · Pop Pass niveau '+L:''}</p>${pr.bio?`<p style="margin:10px 0 0;max-width:60ch">${esc(pr.bio)}</p>`:''}</div></div></section>
   <div class="bento" style="margin-top:16px"><section class="tile s12" style="--i:1"><h3>Films et séries préférés</h3><div class="fav5">${(pr.favs?.cine||[]).map(card).join('')||'<p class="mut">Pas encore choisis.</p>'}</div></section>
   <section class="tile s12" style="--i:2"><h3>Jeux préférés</h3><div class="fav5">${(pr.favs?.game||[]).map(card).join('')||'<p class="mut">Pas encore choisis.</p>'}</div></section>
   ${rec.length?`<section class="tile s12" style="--i:3"><h3>Dernières notes</h3><div class="dstrip">${rec.map(i=>`<div class="dcard">${posterHTML(i,{badge:false})}<b>${esc(i.title)}</b><span class="stars">${starsTxt(i.rating)}</span></div>`).join('')}</div></section>`:''}</div>`;
@@ -2331,7 +2346,7 @@ function vLanding(){
   <section class="lh2"><div class="wall" id="lWall"></div>
     <i class="lg" style="width:76px;height:76px"></i>
     <h1 style="font-size:clamp(38px,7vw,88px);letter-spacing:-.05em;line-height:.95;max-width:14ch">Note tout.<br><span class="grad">Classe tout.</span></h1>
-    <p style="max-width:52ch;margin:0;color:#d6d3dc;font-size:clamp(16px,1.6vw,19px)">Films, séries saison par saison, jeux vidéo : un carnet, des tier lists qui se rangent toutes seules, et un Pop Pass qui récompense chaque note.</p>
+    <p style="max-width:52ch;margin:0;color:#d6d3dc;font-size:clamp(16px,1.6vw,19px)">Films, séries saison par saison, jeux vidéo : un carnet, des tier lists qui se rangent toutes seules, et un bouton Surprise quand tu ne sais pas quoi lancer.</p>
     <div class="row" style="justify-content:center">${logged?`<a class="btn pri" href="#accueil">Ouvrir ma collection</a>`:`<button class="btn pri" data-act="signup">Créer un compte gratuit</button><button class="btn" data-act="login">Se connecter</button>`}</div>
   </section>
   <section><div class="rowh"><h2>Choisis ton côté</h2><span class="mut" style="font-size:14px">Tu peux changer quand tu veux, en haut de l’écran.</span></div>
@@ -2342,7 +2357,7 @@ function vLanding(){
   <section class="pillars">
     <div class="pillar rv" style="--i:0"><span class="vstars" style="font-size:30px">★★★★½</span><h3>Note</h3><p>Des étoiles pour l’avis rapide, cinq critères sur 10 pour aller plus loin, pensés à part pour les films et pour les jeux.</p></div>
     <div class="pillar rv" style="--i:1"><div style="display:grid;gap:6px">${['S','A','B'].map((t,k)=>`<div style="display:flex;gap:6px;align-items:center"><b style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#111;background:${TIERCOL[k]};font:800 12px Unbounded,sans-serif">${t}</b>${'<i style="width:20px;height:28px;border-radius:5px;background:#ffffff1f"></i>'.repeat(4-k)}</div>`).join('')}</div><h3>Classe</h3><p>Glisse tes titres à la main, ou laisse tes notes ranger la tier list. Exporte-la en image pour la partager.</p></div>
-    <div class="pillar rv" style="--i:2"><div class="pbar" style="margin-top:8px"><i style="width:64%"></i></div><h3>Pop Pass</h3><p>Chaque note, critique ou tier list rapporte des grains. Monte de niveau et débloque cadres, bannières et titres pour ton profil.</p></div>
+    <div class="pillar rv" style="--i:2"><span style="font-size:34px">🎲</span><h3>Découvre</h3><p>Tout le catalogue des films, séries et jeux, des nouveautés chaque semaine, et un tirage au sort selon le style qui te tente.</p></div>
   </section>
   ${logged?'':`<section style="text-align:center;display:grid;gap:16px;justify-items:center"><h2 style="font-size:clamp(26px,4vw,44px);letter-spacing:-.04em">Ton carnet te suit partout.</h2><p class="mut" style="margin:0;max-width:48ch">Connecte-toi avec Google, Discord ou ton e-mail : tes notes et tes tier lists sont sauvegardées en ligne.</p><button class="btn pri" data-act="signup">Créer un compte</button></section>`}
   </div>`;
@@ -2363,8 +2378,8 @@ function vHome(){
     ${S.cfg.features.surprise?`<button class="btn surpbtn" data-act="surprise">🎲 Surprends-moi</button>`:''}<form class="bigsearch" id="hS">${IC.search}<input id="hQ" placeholder="${G?'Rechercher un jeu…':'Rechercher un film, une série…'}" autocomplete="off" aria-label="Rechercher dans le catalogue"><button class="btn pri" style="min-height:40px">Chercher</button></form>
   </section>
   <div class="bento">
-    <section class="tile s4 passcard" style="--i:0">${passCard()}</section>
-    <section class="tile s8" style="--i:1"><h3>${prog.length?'En cours':(want.length?(G?'À jouer':'À voir'):'Pour commencer')} ${prog.length||want.length?`<a href="#collection">${G?'Mes jeux':'Ma collection'}</a>`:''}</h3>
+    ${PASS_ON?`<section class="tile s4 passcard" style="--i:0">${passCard()}</section>`:''}
+    <section class="tile ${PASS_ON?'s8':'s12'}" style="--i:1"><h3>${prog.length?'En cours':(want.length?(G?'À jouer':'À voir'):'Pour commencer')} ${prog.length||want.length?`<a href="#collection">${G?'Mes jeux':'Ma collection'}</a>`:''}</h3>
       ${prog.length?prog.map(i=>{const ss=seasonsOf(i);const dn=ss.filter(s=>s.status==='done').length;return `<div class="entry" data-open="${esc(i.id)}" style="grid-template-columns:46px minmax(0,1fr) auto;margin-bottom:8px">${posterHTML(i,{badge:false})}<div><b>${esc(i.title)}</b><div class="mut" style="font-size:13px">${i.type==='serie'?`${dn} / ${ss.length} saisons`:esc(TYPES[i.type].s)}${i.hours?' · '+esc(i.hours)+' h':''}</div>${i.type==='serie'?`<div class="pbar" style="margin-top:6px"><i style="width:${ss.length?dn/ss.length*100:0}%"></i></div>`:''}</div><span>→</span></div>`}).join('')
       :want.length?`<div class="dstrip">${want.map(i=>`<div class="dcard" data-open="${esc(i.id)}">${posterHTML(i,{badge:false})}<b>${esc(i.title)}</b></div>`).join('')}</div>`
       :`<div class="checklist"><button data-act="add"><span class="ck2">${IC.search}</span><span><b>${G?'Ajoute tes jeux':'Ajoute tes films et séries'}</b><br><span class="mut" style="font-size:13px">Tout le catalogue, en tapant un titre</span></span><span>→</span></button><button data-act="import"><span class="ck2">${IC.dl}</span><span><b>${G?'Importer Steam':'Importer Letterboxd'}</b><br><span class="mut" style="font-size:13px">Ta collection en une fois</span></span><span>→</span></button><button data-act="newtier"><span class="ck2">S</span><span><b>Crée une tier list</b><br><span class="mut" style="font-size:13px">Vide, ou à partir d’un modèle</span></span><span>→</span></button></div>`}</section>
@@ -2376,7 +2391,7 @@ function vHome(){
 }
 /* ---------- Profil ---------- */
 function vProfile(){
-  const allU=Object.values(S.items),P=pass(),eq=P.eq||{},L=lvl(P.xp);
+  const allU=Object.values(S.items),P=pass(),eq=PASS_ON?(P.eq||{}):{},L=lvl(P.xp);
   const revs=[];allU.forEach(it=>{if((it.review||'').trim())revs.push({it,r:it,d:lastLog(it)||it.added||''});seasonsOf(it).forEach(s=>{if((s.review||'').trim())revs.push({it,s,r:s,d:(s.logs||[]).map(l=>l.d).sort().pop()||''})})});revs.sort((a,b)=>b.d.localeCompare(a.d));
   const lists=Object.values(S.lists);
   const ratings=allU.flatMap(it=>keysOf(it).map(k=>ent(k).rating).filter(Boolean));
@@ -2384,7 +2399,7 @@ function vProfile(){
   return `<div class="bento">
   <section class="tile s12 pbanner" style="--i:0"><div class="pcover ${eq.banner?'bn-'+esc(eq.banner):''}"></div>
     <div class="pmain"><button class="avbtn big" data-act="editprofile" aria-label="Changer la photo de profil">${framed(112)}</button>
-      <div style="flex:1 1 260px"><h1 style="font-size:clamp(28px,4vw,44px)">${esc(S.profile.name||'Ton nom')}</h1>${eq.title?`<span class="ptitle">${esc(eq.title)}</span>`:''}<p class="mut" style="margin:8px 0 0">${S.profile.handle?'@'+esc(S.profile.handle)+' · ':''}<a href="#pass" style="color:inherit">Pop Pass niveau ${L}</a></p>${S.profile.bio?`<p style="margin:10px 0 0;max-width:60ch;color:#d4d1da">${esc(S.profile.bio)}</p>`:''}</div>
+      <div style="flex:1 1 260px"><h1 style="font-size:clamp(28px,4vw,44px)">${esc(S.profile.name||'Ton nom')}</h1>${eq.title?`<span class="ptitle">${esc(eq.title)}</span>`:''}<p class="mut" style="margin:8px 0 0">${S.profile.handle?'@'+esc(S.profile.handle)+' · ':''}${PASS_ON?`<a href="#pass" style="color:inherit">Pop Pass niveau ${L}</a>`:''}</p>${S.profile.bio?`<p style="margin:10px 0 0;max-width:60ch;color:#d4d1da">${esc(S.profile.bio)}</p>`:''}</div>
       <div class="row"><button class="btn ed" data-act="editprofile">Modifier</button>${S.user&&S.profile.handle&&S.profile.public!==false?`<button class="btn" data-act="sharelink">Copier mon lien</button>`:''}</div></div>
     <div class="pstats">${[[allU.filter(i=>i.type==='film').length,'films'],[allU.filter(i=>i.type==='serie').length,'séries'],[allU.filter(i=>i.type==='jeu').length,'jeux'],[ratings.length,'notes'],[revs.length,'critiques'],[lists.length,'tier lists']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
   </section>
@@ -2498,7 +2513,7 @@ function adminBody(){
       <div class="seg" data-segf="announce.tone">${[['info','Info'],['promo','Promo'],['alert','Alerte']].map(([k,l])=>`<button type="button" data-v="${k}" class="${c.announce.tone===k?'on y':''}">${l}</button>`).join('')}</div></section>
     <section class="tile s6 set"><h3>Maintenance</h3><div class="row" style="justify-content:space-between"><span>Mode maintenance (bandeau rouge)</span><button type="button" class="switch ${c.maintenance.on?'on':''}" data-sw="maintenance.on"></button></div>
       <textarea class="t" name="maintenance.text" maxlength="220" placeholder="Message affiché pendant la maintenance">${esc(c.maintenance.text)}</textarea></section>
-    <section class="tile s6 set"><h3>Pop Pass</h3><label class="f">Nom de la saison<input class="t" name="season.name" value="${esc(c.season.name)}" placeholder="${esc(SEASON0.n)}"></label>
+    <section class="tile s6 set" ${PASS_ON?'':'hidden'}><h3>Pop Pass</h3><label class="f">Nom de la saison<input class="t" name="season.name" value="${esc(c.season.name)}" placeholder="${esc(SEASON0.n)}"></label>
       <label class="f">Fin de saison<input class="t" type="date" name="season.end" value="${esc(c.season.end||SEASON0.end)}"></label>
       <label class="f">Multiplicateur de grains (événement)<select class="t" name="season.mult">${[1,1.5,2,3].map(m=>`<option value="${m}" ${+c.season.mult===m?'selected':''}>× ${String(m).replace('.',',')}</option>`).join('')}</select></label></section>
     <section class="tile s6 set"><h3>Fonctionnalités</h3>
